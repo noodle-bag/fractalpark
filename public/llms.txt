@@ -2,7 +2,7 @@
 
 FractalPark is an open-source, formula-first fractal knowledge and creation platform with published formula source you can read and run, plus a distinct Classic-compatible formula editor.
 
-Version 0.4.22
+Version 0.4.23
 
 The Formula Atlas covers 534 published Standard Definitions in 7 structural families. The 94 Classic formulas are part of that total. There are 21 in-depth Formula Guides and 26 curated gallery presets.
 

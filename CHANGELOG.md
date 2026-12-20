@@ -1,6 +1,25 @@
 # Changelog
 
-## 0.4.22 - Unreleased
+## 0.4.23
+
+### Added
+
+- Download the current view as a PNG without signing in. The short side is 1080 pixels. The toolbar shows the exact dimensions before export and offers cancellation before browser handoff.
+- Try two guided exercises on each Mandelbrot and Burning Ship page in all seven languages. Explore also provides a short introduction and navigation when JavaScript is unavailable.
+- Audit canonical URLs and prebuilt formula pages offline. Cloud-disabled Vercel previews can opt into a smaller prebuild set.
+
+### Changed
+
+- Clarified private drafts, editable project downloads and media exports. A dismissible tip appears after an edit renders.
+- Kept guide text on the server and aligned public descriptions, structured data and crawler summaries with current formula and export capabilities.
+- Separated sitemap submission policy from index eligibility. The default submission set and existing formula addresses are unchanged.
+
+### Fixed
+
+- Track mounted guide and page views when analytics initializes late. Internal formula selections now use a dedicated origin field.
+- Prevent canceled or superseded image tasks from starting late downloads. Track a single outcome per accepted export and distinguish unavailable reporting data from zero activity.
+
+## 0.4.22 - 2026-09-26
 
 Complete local media export for finished fractal images and keyframe animation, with a shared preview and composition workflow.
 
