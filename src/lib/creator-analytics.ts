@@ -26,6 +26,17 @@ export interface CreatorChangeAttribution {
   weekKey: string;
 }
 
+// Keep in-app navigation distinct from campaign acquisition parameters.
+export function trackFormulaSelection(
+  origin: 'published-library' | 'feeling-lucky' | 'profile-reset' | 'artwork-reset',
+  formula: string | null,
+) {
+  if (formula === null) {
+    return trackEvent('undo_formula_change', { selection_origin: origin });
+  }
+  return trackEvent('change_formula', { formula, selection_origin: origin });
+}
+
 export interface CreatorRemixSource {
   type: 'formula' | 'preset' | 'publication';
   id: string;

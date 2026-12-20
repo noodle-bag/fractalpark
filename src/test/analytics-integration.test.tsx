@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { GoogleAnalytics } from '@/components/analytics/GoogleAnalytics';
 import { trackEvent } from '@/components/analytics/PageViewTracker';
 import { getAnalyticsTrafficParams } from '@/lib/analytics-traffic';
+import { trackFormulaSelection } from '@/lib/creator-analytics';
 
 vi.mock('next/script', () => ({
   default: ({ src, children }: { src?: string; children?: React.ReactNode }) => (
@@ -17,6 +18,21 @@ afterEach(() => {
 });
 
 describe('analytics integration', () => {
+  it('does not use campaign source for selection, random choice or undo', () => {
+    const send = vi.fn();
+    window.gtag = send;
+    trackFormulaSelection('published-library', 'mandelbrot');
+    trackFormulaSelection('feeling-lucky', 'lambda');
+    trackFormulaSelection('published-library', null);
+    trackEvent('start_remix', { source_type: 'formula', source_id: 'mandelbrot' });
+    expect(send.mock.calls.map(([, name, params]) => [name, params.selection_origin])).toEqual([
+      ['change_formula', 'published-library'], ['change_formula', 'feeling-lucky'],
+      ['undo_formula_change', 'published-library'], ['start_remix', undefined],
+    ]);
+    for (const [, , params] of send.mock.calls) expect(params).not.toHaveProperty('source');
+    expect(send.mock.calls[3][2]).toMatchObject({ source_type: 'formula', source_id: 'mandelbrot' });
+  });
+
   it.each([
     ['localhost', false, null, 'development'],
     ['www.fractalpark.com', true, 'internal', 'automation'],

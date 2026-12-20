@@ -79,6 +79,7 @@ import { resolveRecoveredPublishedRenderingPluginV1 } from '@/engine/formulas/v1
 import {
   analyticsValuesEqual,
   CreatorAnalyticsSession,
+  trackFormulaSelection,
   resolveCreatorRemixSource,
   type CreatorChangeAttribution,
   type CreatorChangeType,
@@ -1049,10 +1050,7 @@ function ExploreClient({ posterImage }: { posterImage?: string }) {
           setEntryDefaultReady(true);
           clearPublishedFormulaSelectionUndo();
         } else {
-          trackEvent('change_formula', {
-            formula: formulaId,
-            source: options.source,
-          });
+          trackFormulaSelection(options.source, formulaId);
         }
       },
       beforeApply,
@@ -1197,7 +1195,7 @@ function ExploreClient({ posterImage }: { posterImage?: string }) {
     clearHandoffFailure();
     markCreatorChange('formula');
     undoPublishedFormulaSelection();
-    trackEvent('undo_formula_change', { source: 'published-library' });
+    trackFormulaSelection('published-library', null);
   }, [
     cancelPublishedFormulaActions,
     canUndoPublishedFormulaSelection,

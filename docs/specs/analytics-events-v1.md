@@ -291,7 +291,8 @@ unchanged unless a lifecycle note explicitly removes the associated UI.
 | Event | Current trigger | Properties | Lifecycle |
 |---|---|---|---|
 | `first_render_complete` | First worker frame successfully drawn to the visible Explore canvas | `page: 'explore'`, traffic properties | active; lifecycle corrected in v0.4.20 |
-| `change_formula` | Select a built-in formula in Explore | `formula` | active |
+| `change_formula` | Select a built-in formula in Explore | `formula`, optional `selection_origin` | active |
+| `undo_formula_change` | Undo a published formula selection | `selection_origin` | active |
 | `julia_mode_toggle` | Toggle formula mode | `mode`: `julia` or `mandelbrot` | active |
 | `add_keyframe` | Increase view-keyframe count | `count` | active |
 | `save_fractal` | Successful cloud draft save | `document_version`, `formula_kind`, optional built-in `formula` | active |
@@ -304,6 +305,10 @@ unchanged unless a lifecycle note explicitly removes the associated UI.
 | `open_from_gallery` | Current Gallery card activation | `is_builtin` | replace for published cards when they navigate to artwork pages |
 | `star_fractal` | Current Gallery star toggle | `source: 'gallery'` | deprecated; stop sending when Gallery star UI is removed |
 | `fullscreen_toggle` | Current Gallery fullscreen open | `page: 'gallery'`, `action: 'open'` | deprecated for Gallery; stop sending when Gallery fullscreen is removed |
+
+Internal formula selection uses `selection_origin` (published-library,
+feeling-lucky, profile-reset, artwork-reset). It must not set campaign
+`source` or change Remix provenance.
 
 `file_size_bucket` uses:
 
