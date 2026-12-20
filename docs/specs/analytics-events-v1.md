@@ -299,7 +299,12 @@ unchanged unless a lifecycle note explicitly removes the associated UI.
 | `julia_mode_toggle` | Toggle formula mode | `mode`: `julia` or `mandelbrot` | active |
 | `add_keyframe` | Increase view-keyframe count | `count` | active |
 | `save_fractal` | Successful cloud draft save | `document_version`, `formula_kind`, optional built-in `formula` | active |
-| `export_fractal` | Successful PNG export | `scale`, `ssaa`, `document_version`, `formula_kind`, optional built-in `formula` | active |
+| `export_entry_view` | First visible entry per mounted workspace and entry | `entry` | active |
+| `export_workspace_open` | Open advanced media settings | `entry` | active |
+| `export_start` | Accept a media job | `entry`, `format` | active |
+| `export_cancel` | Cancel before handoff | `entry`, `format` | active |
+| `export_failed` | Fail before handoff | `entry`, `format`, stable `error_code` | active |
+| `export_fractal` | Browser download handoff | `entry`, `format`, `width`, `height`, optional `fps`, `render_quality`, `document_version`, `formula_kind`, optional built-in `formula` | active |
 | `project_download` | Successful project download | `file_size_bucket`, `document_version`, `formula_kind`, optional built-in `formula` | active |
 | `project_import` | Successful project import | `custom_formula_count`, `file_size_bucket`, `document_version`, `formula_kind`, optional built-in `formula` | active |
 | `project_import_failed` | Rejected or failed project import | `error_code`, `file_size_bucket`, `document_version`, `formula_kind`, optional built-in `formula` | active |
@@ -341,6 +346,14 @@ explicit `formula_id`.
   reparse URLs or manifests to discover identity.
 
 ## Funnel Definitions
+
+Use `scripts/creator-output-funnel.ts` for a closed creator loop followed
+within 1,800 seconds by any output or by a media handoff. Count active users
+once across the output union, even when saving fires both cloud events.
+Label the time window and traffic filter. Do not compare all traffic directly
+to external-only data. Media jobs use `quick_png` or `workspace` as entry,
+one terminal event per start, and no second success on a repeated download.
+Handoff does not prove a file was saved.
 
 The primary release funnel is:
 
