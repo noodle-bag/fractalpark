@@ -2,7 +2,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sitemap from '@/app/sitemap';
 import { PUBLISHED_FORMULA_DIRECTORY_V1 } from '@/content/published-formula-directory';
-import { loadIndexableTeachingFormulaIdsForLocaleV1 } from '@/content/teaching/formula-seo-policy';
+import { formulaPrebuildIds } from '@/content/teaching/formula-seo-policy';
 import { getTeachingGuideForFormulaRecordV1 } from '@/content/teaching/guide-route-policy';
 import { SUPPORTED_LOCALES } from '@/i18n/supported-locales';
 import { BASE_INDEXABLE_PAGE_PATHS, buildIndexableUrls } from '@/lib/indexable-pages';
@@ -14,7 +14,7 @@ export function inventoryInputs() {
     entries: sitemap(),
     submissions: buildIndexableUrls(),
     prebuild: SUPPORTED_LOCALES.flatMap(locale =>
-      loadIndexableTeachingFormulaIdsForLocaleV1(locale)
+      formulaPrebuildIds(locale)
         .map(id => `${SITE.url}/${locale}/formulas/${id}`)),
   };
 }

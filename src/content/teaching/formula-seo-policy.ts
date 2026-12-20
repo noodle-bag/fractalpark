@@ -171,6 +171,17 @@ export function loadIndexableTeachingFormulaIdsForLocaleV1(
   );
 }
 
+/** A build choice only. Indexability and on-demand access stay language independent. */
+export function formulaPrebuildIds(locale: string): readonly string[] {
+  const reduced = process.env.VERCEL_ENV === 'preview'
+    && process.env.FRACTALPARK_PREVIEW_PREBUILD === 'en-es'
+    && process.env.FRACTALPARK_CREATION_CLOUD_ENABLED !== 'true';
+  const ids = loadIndexableTeachingFormulaIdsForLocaleV1(locale);
+  // Next 16 passes the parent locale through when a child returns [].
+  // A single incomplete pair then prevents prerendering every locale.
+  return reduced && locale !== 'en' && locale !== 'es' ? ids.slice(0, 1) : ids;
+}
+
 export function loadIndexableTeachingLocalesV1(formulaId: string): readonly string[] {
   if (!FORMULA_ID.test(formulaId)) return [];
   return Object.freeze(

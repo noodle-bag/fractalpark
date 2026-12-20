@@ -7,6 +7,7 @@ describe('local URL inventory', () => {
   it('reports the exact sorted baseline without network traffic', () => {
     const fetch = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('offline'));
     try {
+      vi.stubEnv('FRACTALPARK_PREVIEW_PREBUILD', '');
       const input = inventoryInputs();
       const { rows, summary } = auditUrls(input);
       expect(summary).toEqual({
@@ -20,6 +21,7 @@ describe('local URL inventory', () => {
       expect(JSON.stringify(auditUrls())).toBe(JSON.stringify({ summary, rows }));
       expect(fetch).not.toHaveBeenCalled();
     } finally {
+      vi.unstubAllEnvs();
       fetch.mockRestore();
     }
   });

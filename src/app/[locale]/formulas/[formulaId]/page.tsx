@@ -37,7 +37,7 @@ import {
 } from '@/content/teaching/content-loader';
 import {
   isFormulaLocaleIndexableV1,
-  loadIndexableTeachingFormulaIdsForLocaleV1,
+  formulaPrebuildIds,
   loadIndexableTeachingLocalesV1,
 } from '@/content/teaching/formula-seo-policy';
 import {
@@ -85,7 +85,7 @@ export function generateStaticParams({
 }: {
   params: { locale: string };
 }) {
-  return loadIndexableTeachingFormulaIdsForLocaleV1(params.locale).map(
+  return formulaPrebuildIds(params.locale).map(
     (formulaId) => ({ formulaId }),
   );
 }
