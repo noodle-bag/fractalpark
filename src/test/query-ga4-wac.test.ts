@@ -1,11 +1,43 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   assertCompleteIsoWeek,
   buildRunReportRequest,
   previousCompleteWeek,
+  queryWac,
 } from '../../scripts/query-ga4-wac';
 
 describe('GA4 WAC report query', () => {
+  const options = {
+    propertyId: '123', accessToken: 'fixture',
+    dateRange: { startDate: '2025-01-06', endDate: '2025-01-12' },
+  };
+  afterEach(() => { vi.unstubAllGlobals(); });
+
+  it('does not report a zero or run a report without the event dimension', async () => {
+    const fetch = vi.fn()
+      .mockResolvedValueOnce(Response.json({ timeZone: 'Asia/Shanghai' }))
+      .mockResolvedValueOnce(Response.json({ dimensions: [{ apiName: 'customUser:traffic_class' }] }));
+    vi.stubGlobal('fetch', fetch);
+    await expect(queryWac(options)).rejects.toThrow(/WAC unavailable.*traffic_class/);
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it('distinguishes unavailable rows from a reported zero', async () => {
+    for (const rows of [[], [{ metricValues: [{ value: '0' }] }]]) {
+      vi.stubGlobal('fetch', vi.fn()
+        .mockResolvedValueOnce(Response.json({ timeZone: 'Asia/Shanghai' }))
+        .mockResolvedValueOnce(Response.json({ dimensions: [{ apiName: 'customEvent:traffic_class' }] }))
+        .mockResolvedValueOnce(Response.json({ rows })));
+      expect(await queryWac(options)).toMatchObject({ status: rows.length ? 'reported' : 'no_rows', rows });
+    }
+  });
+
+  it('rejects a calendar week that has not finished', async () => {
+    await expect(queryWac({ ...options, dateRange: {
+      startDate: '2099-01-05', endDate: '2099-01-11',
+    } })).rejects.toThrow(/not ended/);
+  });
+
   it('defaults to the previous complete Asia/Shanghai week', () => {
     expect(previousCompleteWeek(new Date('2026-09-10T04:00:00Z'))).toEqual({
       startDate: '2026-08-31',

@@ -262,6 +262,11 @@ explicit full week can be supplied with `-- --start=2026-08-31
 --end=2026-09-06`. It rejects partial weeks and a property with a different
 time zone, then queries `totalUsers` by `isoYearIsoWeek` for
 `creator_loop_complete`, production hostnames, and external traffic only.
+The CLI checks property metadata for the event-scoped `traffic_class`
+dimension before querying. Missing registration or an unfinished week fails
+the command. Empty results use `status: no_rows` and must not be interpreted
+as zero creators. Registration does not backfill earlier events. Use the first
+complete week after validated classification for the external baseline.
 
 Before accepting the first weekly result, verify in GA4 DebugView or Realtime
 that initial render emits no loop completion, a supported change followed by

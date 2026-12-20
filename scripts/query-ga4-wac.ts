@@ -157,8 +157,11 @@ async function requestJson(
   return body;
 }
 
-async function main(): Promise<void> {
-  const options = readOptions();
+export async function queryWac(options: CliOptions) {
+  assertCompleteIsoWeek(options.dateRange);
+  if (options.dateRange.endDate > previousCompleteWeek().endDate) {
+    throw new Error('WAC unavailable: the selected week has not ended in Asia/Shanghai.');
+  }
   const property = await requestJson(
     `https://analyticsadmin.googleapis.com/v1beta/properties/${options.propertyId}`,
     options,
@@ -169,20 +172,32 @@ async function main(): Promise<void> {
     );
   }
 
+  const endpoint = `https://analyticsdata.googleapis.com/v1beta/properties/${options.propertyId}`;
+  const metadata = await requestJson(`${endpoint}/metadata`, options);
+  if (!Array.isArray(metadata.dimensions) ||
+      !metadata.dimensions.some(d => d?.apiName === 'customEvent:traffic_class')) {
+    throw new Error('WAC unavailable: register the event-scoped traffic_class dimension and verify a full week of coverage.');
+  }
   const report = await requestJson(
-    `https://analyticsdata.googleapis.com/v1beta/properties/${options.propertyId}:runReport`,
+    `${endpoint}:runReport`,
     options,
     {
       method: 'POST',
       body: JSON.stringify(buildRunReportRequest(options.dateRange)),
     },
   );
-  process.stdout.write(`${JSON.stringify({
+  return {
     definition: 'unique external users completing render -> user change -> successful render',
     timeZone: PROPERTY_TIME_ZONE,
     dateRange: options.dateRange,
+    status: Array.isArray(report.rows) && report.rows.length ? 'reported' : 'no_rows',
     rows: report.rows ?? [],
-  }, null, 2)}\n`);
+  };
+}
+
+async function main(): Promise<void> {
+  const report = await queryWac(readOptions());
+  process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {

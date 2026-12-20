@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { GoogleAnalytics } from '@/components/analytics/GoogleAnalytics';
 import { trackEvent } from '@/components/analytics/PageViewTracker';
+import { getAnalyticsTrafficParams } from '@/lib/analytics-traffic';
 
 vi.mock('next/script', () => ({
   default: ({ src, children }: { src?: string; children?: React.ReactNode }) => (
@@ -10,11 +11,31 @@ vi.mock('next/script', () => ({
 }));
 
 afterEach(() => {
+  vi.unstubAllGlobals();
   window.gtag = undefined;
   window.localStorage.removeItem('fractalpark.analytics.consent.v1');
 });
 
 describe('analytics integration', () => {
+  it.each([
+    ['localhost', false, null, 'development'],
+    ['www.fractalpark.com', true, 'internal', 'automation'],
+    ['fractalpark.com', false, 'internal', 'internal'],
+    ['www.fractalpark.com', false, null, 'external'],
+    ['fractalpark.com', false, 'blocked', 'external'],
+  ] as const)('classifies %s webdriver=%s marker=%s', (hostname, webdriver, marker, traffic) => {
+    vi.stubGlobal('window', {
+      location: { hostname }, navigator: { webdriver },
+      localStorage: { getItem: () => {
+        if (marker === 'blocked') throw new Error('unavailable');
+        return marker;
+      } },
+    });
+    expect(getAnalyticsTrafficParams()).toEqual({
+      traffic_class: traffic, traffic_type: traffic === 'external' ? 'external' : 'internal',
+    });
+  });
+
   it('does not load Google Analytics without a measurement ID', () => {
     render(<GoogleAnalytics measurementId="" />);
     expect(screen.queryByTestId('analytics-script')).toBeNull();
