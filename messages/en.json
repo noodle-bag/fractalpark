@@ -1431,6 +1431,18 @@
       "animation": "Animation"
     },
     "artworkActions": {
+      "quick": {
+        "action": "Download PNG",
+        "hint": "Current view · 1080 px short side",
+        "wait": "Waiting for the frame",
+        "limit": "Aspect ratio exceeds the limit. Use Export Media.",
+        "pending": "Generating PNG…",
+        "canceled": "Canceled. No download started.",
+        "sent": "Download sent to your browser.",
+        "renderError": "Rendering failed. Retry or adjust export settings.",
+        "encodeError": "PNG encoding failed. Try another export setting.",
+        "downloadError": "Download failed. Please retry."
+      },
       "toolbar": "Artwork actions",
       "common": {
         "cancel": "Cancel"

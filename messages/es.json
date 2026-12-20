@@ -1431,6 +1431,18 @@
       "animation": "Animación"
     },
     "artworkActions": {
+      "quick": {
+        "action": "Descargar PNG",
+        "hint": "Vista actual · lado corto de 1080 px",
+        "wait": "Esperando la imagen",
+        "limit": "La proporción supera el límite. Ajusta el tamaño al exportar.",
+        "pending": "Generando PNG…",
+        "canceled": "Cancelado. No se inició la descarga.",
+        "sent": "Descarga enviada al navegador.",
+        "renderError": "Error de renderizado. Vuelve a intentarlo o ajusta la exportación.",
+        "encodeError": "No se pudo codificar el PNG. Ajusta la exportación.",
+        "downloadError": "La descarga falló. Vuelve a intentarlo."
+      },
       "toolbar": "Acciones de la obra",
       "common": {
         "cancel": "Cancelar"

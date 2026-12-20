@@ -1431,6 +1431,18 @@
       "animation": "애니메이션"
     },
     "artworkActions": {
+      "quick": {
+        "action": "PNG 다운로드",
+        "hint": "현재 화면 · 짧은 변 1080픽셀",
+        "wait": "화면 대기 중",
+        "limit": "화면 비율이 한도를 넘습니다. 내보내기 크기를 조정하세요.",
+        "pending": "PNG 생성 중…",
+        "canceled": "취소되어 다운로드하지 않았습니다.",
+        "sent": "브라우저에 다운로드를 요청했습니다.",
+        "renderError": "렌더링 실패. 다시 시도하거나 설정을 조정하세요.",
+        "encodeError": "PNG 인코딩 실패. 내보내기 설정을 조정하세요.",
+        "downloadError": "다운로드 실패. 다시 시도하세요."
+      },
       "toolbar": "작품 작업",
       "common": {
         "cancel": "취소"

@@ -312,16 +312,19 @@ export function canvasViewport(canvas: HTMLCanvasElement) {
   return { width: canvas.clientWidth || canvas.width, height: canvas.clientHeight || canvas.height };
 }
 
+export function quickPngDimensions({ width, height }: ImageExportRequest['sourceViewport']) {
+  const long = 2 * Math.round(540 * Math.max(width, height) / Math.min(width, height));
+  return { width: width >= height ? long : 1080, height: width >= height ? 1080 : long };
+}
+
 export function quickPngSettings(
   { width, height }: ImageExportRequest['sourceViewport'],
 ): MediaExportValidationResult<ImageSettings & Pick<ImageExportRequest, 'format' | 'background' | 'composition'>> {
   if (!validPositiveInteger(width) || !validPositiveInteger(height)) {
     return { ok: false, code: 'invalid-request' };
   }
-  const long = 2 * Math.round(540 * Math.max(width, height) / Math.min(width, height));
   const settings = {
-    width: width >= height ? long : 1080,
-    height: width >= height ? 1080 : long,
+    ...quickPngDimensions({ width, height }),
     renderQuality: 'high',
     format: 'png',
     background: '#ffffff',

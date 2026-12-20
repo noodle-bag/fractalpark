@@ -1431,6 +1431,18 @@
       "animation": "动画"
     },
     "artworkActions": {
+      "quick": {
+        "action": "下载 PNG",
+        "hint": "当前画面 · 短边 1080 像素",
+        "wait": "等待画面完成",
+        "limit": "画面比例超限，请使用导出媒体调整尺寸。",
+        "pending": "正在生成 PNG…",
+        "canceled": "已取消，本次未下载。",
+        "sent": "已交给浏览器下载。",
+        "renderError": "渲染失败，请重试或调整导出设置。",
+        "encodeError": "PNG 编码失败，请调整导出设置。",
+        "downloadError": "下载失败，请重试。"
+      },
       "toolbar": "作品操作",
       "common": {
         "cancel": "取消"

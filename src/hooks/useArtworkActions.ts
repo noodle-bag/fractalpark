@@ -34,6 +34,7 @@ import {
   resolveMediaExportVideoBitrate,
   type AnimationExportRequest,
   type ImageExportRequest,
+  type MediaExportErrorCode,
 } from '@/lib/media-export';
 import {
   exportImageBlob,
@@ -71,12 +72,13 @@ export type CloudSyncPhase =
   | 'offline'
   | 'session-expired';
 
-export type ArtworkActionStatus =
+export type ArtworkActionStatus = (
   | { phase: 'idle' }
   | { phase: 'canceled'; operation: 'export' }
   | { phase: 'pending'; operation: ArtworkOperation }
   | { phase: 'success'; operation: ArtworkOperation }
-  | { phase: 'error'; operation: ArtworkOperation; code: ArtworkActionErrorCode };
+  | { phase: 'error'; operation: ArtworkOperation; code: ArtworkActionErrorCode }
+) & { quick?: { width: number; height: number }; mediaError?: MediaExportErrorCode };
 
 interface SaveInput {
   name: string;
@@ -411,6 +413,8 @@ export function useArtworkActions({
     entry: 'quick_png' | 'workspace' = 'workspace',
   ) => {
     if (!begin('export')) return false;
+    const quick = entry === 'quick_png' ? { width: submission.width, height: submission.height } : undefined;
+    if (quick) setStatus({ phase: 'pending', operation: 'export', quick });
     const job = {
       controller: new AbortController(),
       finish: startExportAttempt(entry, submission.format),
@@ -428,17 +432,20 @@ export function useArtworkActions({
         render_quality: request.renderQuality,
         ...getArtworkAnalyticsContext(request.document),
       });
-      succeed('export');
+      pendingRef.current = false;
+      setStatus({ phase: 'success', operation: 'export', quick });
       return true;
     } catch (error) {
       if (imageJob.current !== job) return false;
-      job.finish(isMediaExportErrorCode(error) ? error : 'render-failed');
-      fail('export', 'export-failed');
+      const mediaError = isMediaExportErrorCode(error) ? error : 'render-failed';
+      job.finish(mediaError);
+      pendingRef.current = false;
+      setStatus({ phase: 'error', operation: 'export', code: 'export-failed', quick, mediaError });
       return false;
     } finally {
       if (imageJob.current === job) imageJob.current = null;
     }
-  }, [begin, createImageRequest, fail, succeed]);
+  }, [begin, createImageRequest]);
 
   const exportAnimation = useCallback(async (
     submission: AnimationExportWorkspaceSubmission,

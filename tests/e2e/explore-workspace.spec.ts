@@ -80,12 +80,22 @@ test('media export keeps a latest-only real preview and accessible composition c
   await expect.poll(() => image.getAttribute('src'), { timeout: 45_000 }).not.toBe(preDragUrl);
   await page.mouse.up();
   await expect.poll(async () => Number(await dialog.getByRole('spinbutton', { name: 'Vertical pan' }).inputValue())).toBeGreaterThan(0);
+  await expect(dialog.getByText(/Preview is up to date/)).toBeVisible({ timeout: 45_000 });
   const firstUrl = await image.getAttribute('src');
+  // Capture the previous image in the same update as the pending label.
+  // Two Playwright round trips can span the entire next render.
+  await dialog.evaluate(element => {
+    const observer = new MutationObserver(() => {
+      if (!element.textContent?.includes('Rendering latest preview…')) return;
+      element.dataset.pendingPreview = element.querySelector('img')?.getAttribute('src') ?? '';
+      observer.disconnect();
+    });
+    observer.observe(element, { childList: true, subtree: true, characterData: true });
+  });
   const fill = dialog.getByRole('button', { name: 'Fill', exact: true });
   await fill.click();
   await expect(fill).toHaveAttribute('aria-pressed', 'true');
-  await expect(dialog.getByText(/Rendering latest preview…/)).toBeVisible();
-  await expect(image).toHaveAttribute('src', firstUrl!);
+  await expect(dialog).toHaveAttribute('data-pending-preview', firstUrl!);
   await expect.poll(() => image.getAttribute('src'), { timeout: 45_000 }).not.toBe(firstUrl);
   await dialog.getByRole('spinbutton', { name: 'Zoom' }).fill('2');
   await expect(dialog.getByRole('button', { name: 'Custom', exact: true })).toHaveAttribute('aria-pressed', 'true');

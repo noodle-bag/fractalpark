@@ -1600,6 +1600,8 @@ function ExploreClient({ posterImage }: { posterImage?: string }) {
         )}
         <ArtworkActions
           toolbarTarget={artworkToolbarTarget}
+          getCanvas={getCanvas}
+          onCancelImage={artworkActions.cancelImage}
           frameReady={isFormulaReady && publishedActionPendingCount === 0 && !isPreviewPlaying && isFrameReady}
           status={artworkActions.status}
           cloudPhase={artworkActions.cloudPhase}
@@ -1609,7 +1611,7 @@ function ExploreClient({ posterImage }: { posterImage?: string }) {
           onDownload={artworkActions.download}
           onImport={artworkActions.importFile}
           onPreview={artworkActions.previewImage}
-          onExport={async submission => getCanvas() ? artworkActions.exportImage(submission) : false}
+          onExport={artworkActions.exportImage}
           onExportAnimation={artworkActions.exportAnimation}
           onProbeAnimation={artworkActions.probeAnimation}
           animationAvailable={keyframes.length >= 2}

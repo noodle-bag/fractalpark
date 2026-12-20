@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState, type Ref } from 'react';
+import { QuickPng, observeExportEntry } from './QuickPng';
+import { trackWorkspaceOpen } from '@/lib/export-analytics';
 import { createPortal } from 'react-dom';
 import { useTranslations } from 'next-intl';
 import {
@@ -60,7 +62,9 @@ interface ArtworkActionsProps {
   onDownload: () => Promise<boolean>;
   onImport: (file: File) => Promise<boolean>;
   onPreview?: (submission: ImageExportWorkspaceSubmission, signal: AbortSignal) => Promise<Blob>;
-  onExport: (submission: ImageExportWorkspaceSubmission) => Promise<boolean>;
+  getCanvas?: () => HTMLCanvasElement | null;
+  onCancelImage?: () => void;
+  onExport: (submission: ImageExportWorkspaceSubmission, entry?: 'quick_png' | 'workspace') => Promise<boolean>;
   onExportAnimation?: (
     submission: AnimationExportWorkspaceSubmission,
     signal: AbortSignal,
@@ -100,6 +104,8 @@ export function ArtworkActions({
   onDownload,
   onImport,
   onPreview,
+  getCanvas,
+  onCancelImage,
   onExport,
   onExportAnimation,
   onProbeAnimation,
@@ -122,6 +128,11 @@ export function ArtworkActions({
   const [dragging, setDragging] = useState(false);
   const actionGridRef = useRef<HTMLDivElement>(null);
   const [wrappedActions, setWrappedActions] = useState(false);
+  useEffect(() => {
+    const button = exportButtonRef.current;
+    if (toolbarTarget && button) return observeExportEntry(button, 'workspace');
+  }, [toolbarTarget]);
+
   const pending = status.phase === 'pending';
 
   useEffect(() => {
@@ -224,6 +235,7 @@ export function ArtworkActions({
             disabled={!frameReady}
             status={status}
             onClick={() => {
+              trackWorkspaceOpen();
               setExportOpen(true);
               onClearStatus();
             }}
@@ -262,7 +274,16 @@ export function ArtworkActions({
             </AlertDialogContent>
           </AlertDialog>
         </div>
-        {statusText && (
+        {toolbarTarget && getCanvas && onCancelImage && (
+          <QuickPng
+            getCanvas={getCanvas}
+            ready={frameReady && !exportOpen && !saveOpen && !conflictBusy}
+            status={status}
+            onExport={onExport}
+            onCancel={onCancelImage}
+          />
+        )}
+        {((!status.quick && statusText) || cloudPhase === 'conflict') && (
           <div
             className={`ml-auto mt-2 w-fit max-w-sm rounded-md border px-3 py-2 text-xs shadow-lg backdrop-blur-md ${
               status.phase === 'error'
@@ -272,7 +293,7 @@ export function ArtworkActions({
             role="status"
             aria-live="polite"
           >
-            {statusText}
+            {cloudPhase === 'conflict' ? t('cloud.conflict') : statusText}
             {cloudText && (
               <span className="mt-1 block border-t border-white/10 pt-1 opacity-90">
                 {cloudText}
@@ -283,7 +304,7 @@ export function ArtworkActions({
                 <button
                   type="button"
                   onClick={onConflictReload}
-                  disabled={conflictBusy}
+                  disabled={pending || conflictBusy}
                   className="rounded border border-white/25 px-2 py-1 text-[11px] hover:bg-white/10 disabled:opacity-50"
                 >
                   {t('conflict.reload')}
@@ -291,7 +312,7 @@ export function ArtworkActions({
                 <button
                   type="button"
                   onClick={onConflictSaveAsNew}
-                  disabled={conflictBusy || !frameReady}
+                  disabled={pending || conflictBusy || !frameReady}
                   className="rounded border border-white/25 px-2 py-1 text-[11px] hover:bg-white/10 disabled:opacity-50"
                 >
                   {t('conflict.saveAsNew')}
