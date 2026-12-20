@@ -41,11 +41,20 @@ export const INDEXABLE_PAGE_PATHS: readonly string[] = Object.freeze([
 
 /** All canonical indexable absolute URLs using the exact formula locale set. */
 export function buildIndexableUrls(baseUrl: string = SITE.url): string[] {
+  return projectUrls(baseUrl, loadFormulaRecordSeoSetsV1().indexSet);
+}
+
+/** Active submissions may be narrower than the canonical indexable set. */
+export function buildSubmissionUrls(baseUrl: string = SITE.url, sets = loadFormulaRecordSeoSetsV1()): string[] {
+  return projectUrls(baseUrl, sets.sitemapSet);
+}
+
+function projectUrls(baseUrl: string, formulaKeys: readonly string[]): string[] {
   const origin = baseUrl.replace(/\/$/, '');
   const baseUrls = routing.locales.flatMap((locale) =>
     BASE_INDEXABLE_PAGE_PATHS.map((page) => `${origin}/${locale}${page}`),
   );
-  const formulaUrls = loadFormulaRecordSeoSetsV1().indexSet.flatMap((key) => {
+  const formulaUrls = formulaKeys.flatMap((key) => {
     const parsed = parseFormulaLocaleKeyV1(key);
     return parsed
       ? [`${origin}/${parsed.locale}/formulas/${parsed.formulaId}`]

@@ -5,14 +5,14 @@ import { PUBLISHED_FORMULA_DIRECTORY_V1 } from '@/content/published-formula-dire
 import { formulaPrebuildIds } from '@/content/teaching/formula-seo-policy';
 import { getTeachingGuideForFormulaRecordV1 } from '@/content/teaching/guide-route-policy';
 import { SUPPORTED_LOCALES } from '@/i18n/supported-locales';
-import { BASE_INDEXABLE_PAGE_PATHS, buildIndexableUrls } from '@/lib/indexable-pages';
+import { BASE_INDEXABLE_PAGE_PATHS, buildIndexableUrls, buildSubmissionUrls } from '@/lib/indexable-pages';
 import { SITE } from '@/lib/site';
 
 export function inventoryInputs() {
   return {
     indexable: buildIndexableUrls(),
     entries: sitemap(),
-    submissions: buildIndexableUrls(),
+    submissions: buildSubmissionUrls(),
     prebuild: SUPPORTED_LOCALES.flatMap(locale =>
       formulaPrebuildIds(locale)
         .map(id => `${SITE.url}/${locale}/formulas/${id}`)),
