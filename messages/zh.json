@@ -1959,6 +1959,7 @@
       "glslErrorUnmapped": "GLSL Compile error（无法映射到源码位置）"
     },
     "landing": {
+      "requirements": "启用 JavaScript 和 WebGL 后即可互动探索。你也可以直接阅读公式指南。",
       "heading": "FractalPark 分形公园: 浏览器里的开源分形生成器",
       "whatIsHeading": "什么是 FractalPark 分形公园?",
       "whatIsAnswer": "FractalPark 是一个免费、开源（MIT）的分形知识与创作平台，完全使用浏览器中的 WebGL 渲染：{formulaCount} 个已发布的 Standard Definition，分属 {formulaFamilyCount} 个结构家族，其中 {classicFormulaCount} 个同时属于 Classic 集合；另有已发布的 FRM-like v1 源码、Classic-compatible FRM Editor 工作流和高分辨率 PNG 导出。创作无需账户；保存作品和公式需要使用电子邮件登录及私有云库。",

@@ -1950,6 +1950,7 @@
       "glslErrorUnmapped": "GLSL 컴파일 오류 (위치를 매핑할 수 없음)"
     },
     "landing": {
+      "requirements": "직접 탐색하려면 JavaScript와 WebGL을 켜세요. 수식 가이드는 그대로 읽을 수 있어요.",
       "heading": "FractalPark: 브라우저에서 만나는 오픈소스 프랙탈 생성기",
       "whatIsHeading": "FractalPark이란 무엇인가요?",
       "whatIsAnswer": "FractalPark은 WebGL로 브라우저에서 전부 렌더링되는 무료 오픈소스(MIT) 프랙탈 지식·창작 플랫폼이에요. {formulaFamilyCount}개 구조 패밀리에 걸친 공개 Standard Definition {formulaCount}개(이 중 {classicFormulaCount}개는 Classic 컬렉션에도 속함), 공개된 FRM-like v1 소스, Classic-compatible FRM Editor 워크플로, 고해상도 PNG 내보내기를 제공해요. 제작에는 계정이 필요 없고, 작품과 수식 저장에는 이메일 로그인과 비공개 클라우드 라이브러리를 사용해요.",

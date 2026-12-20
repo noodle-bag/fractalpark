@@ -1955,6 +1955,7 @@
       "glslErrorUnmapped": "Error de compilación GLSL (no se puede mapear la ubicación)"
     },
     "landing": {
+      "requirements": "Activa JavaScript y WebGL para explorar de forma interactiva. También puedes leer las guías de fórmulas.",
       "heading": "FractalPark: generador de fractales de código abierto en tu navegador",
       "whatIsHeading": "¿Qué es FractalPark?",
       "whatIsAnswer": "FractalPark es una plataforma gratuita y de código abierto (MIT) de conocimiento y creación de fractales que se renderiza enteramente en tu navegador con WebGL: {formulaCount} definiciones estándar publicadas en {formulaFamilyCount} familias estructurales, de las cuales {classicFormulaCount} también pertenecen a la colección Classic; fuente FRM-like v1 publicada; un flujo del FRM Editor compatible con Classic; y exportación PNG de alta resolución. Crear no requiere cuenta; guardar obras y fórmulas usa inicio de sesión por correo y una biblioteca privada en la nube.",
