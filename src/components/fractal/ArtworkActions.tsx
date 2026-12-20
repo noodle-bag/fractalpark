@@ -12,6 +12,7 @@ import {
   RotateCcw,
   Save,
   Upload,
+  X,
 } from 'lucide-react';
 
 import {
@@ -51,6 +52,7 @@ import {
 
 interface ArtworkActionsProps {
   /** Move only toolbar presentation; canvas dropzone and dialog state stay here. */
+  outputHint?: { visible: boolean; dismiss: () => void; remember: () => void };
   toolbarTarget?: HTMLElement | null;
   frameReady?: boolean;
   status: ArtworkActionStatus;
@@ -95,6 +97,7 @@ const ACTION_ICONS = {
 
 export function ArtworkActions({
   toolbarTarget,
+  outputHint,
   frameReady = true,
   status,
   cloudPhase = 'idle',
@@ -132,6 +135,23 @@ export function ArtworkActions({
     const button = exportButtonRef.current;
     if (toolbarTarget && button) return observeExportEntry(button, 'workspace');
   }, [toolbarTarget]);
+
+  const hintRef = useRef<HTMLDivElement>(null);
+  const showHint = outputHint?.visible && toolbarTarget && frameReady && !saveOpen && !exportOpen
+    && cloudPhase !== 'conflict' && status.phase === 'idle';
+  const remember = outputHint?.remember;
+  useEffect(() => {
+    if (!showHint || !hintRef.current || !remember) return;
+    if (typeof IntersectionObserver === 'undefined') return remember();
+    const observer = new IntersectionObserver(([item]) => {
+      if (item.isIntersecting) {
+        remember();
+        observer.disconnect();
+      }
+    });
+    observer.observe(hintRef.current);
+    return () => observer.disconnect();
+  }, [remember, showHint]);
 
   const pending = status.phase === 'pending';
 
@@ -235,6 +255,7 @@ export function ArtworkActions({
             disabled={!frameReady}
             status={status}
             onClick={() => {
+              outputHint?.dismiss();
               trackWorkspaceOpen();
               setExportOpen(true);
               onClearStatus();
@@ -282,6 +303,15 @@ export function ArtworkActions({
             onExport={onExport}
             onCancel={onCancelImage}
           />
+        )}
+        {showHint && (
+          <div ref={hintRef} className="mt-1 flex items-center gap-2 text-xs text-muted-foreground" data-testid="output-hint">
+            <p>{t('outputHint.message')}</p>
+            <Button type="button" variant="ghost" size="icon" className="size-11 shrink-0"
+              aria-label={t('outputHint.dismiss')} onClick={outputHint?.dismiss}>
+              <X aria-hidden />
+            </Button>
+          </div>
         )}
         {((!status.quick && statusText) || cloudPhase === 'conflict') && (
           <div

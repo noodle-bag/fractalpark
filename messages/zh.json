@@ -1431,6 +1431,10 @@
       "animation": "动画"
     },
     "artworkActions": {
+      "outputHint": {
+        "message": "想保留这张图？下载 PNG，或用导出媒体调整尺寸。",
+        "dismiss": "关闭提示"
+      },
       "quick": {
         "action": "下载 PNG",
         "hint": "当前画面 · 短边 1080 像素",

@@ -1431,6 +1431,10 @@
       "animation": "Animação"
     },
     "artworkActions": {
+      "outputHint": {
+        "message": "Quer guardar a imagem? Baixe o PNG ou ajuste o tamanho na exportação.",
+        "dismiss": "Fechar dica"
+      },
       "quick": {
         "action": "Baixar PNG",
         "hint": "Vista atual · lado menor de 1080 px",

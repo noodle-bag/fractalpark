@@ -119,6 +119,7 @@ export interface CloudDraftSaveSurface {
 }
 
 interface UseArtworkActionsOptions {
+  onOutput?: () => void;
   document: FractalDocument;
   effectiveIterations: number;
   getCanvas: () => HTMLCanvasElement | null;
@@ -136,6 +137,7 @@ export function useArtworkActions({
   loadDocument,
   cloudDraft,
   onDraftCreated,
+  onOutput,
 }: UseArtworkActionsOptions) {
   const [status, setStatus] = useState<ArtworkActionStatus>({ phase: 'idle' });
   const [cloudPhase, setCloudPhase] = useState<CloudSyncPhase>('idle');
@@ -157,7 +159,8 @@ export function useArtworkActions({
   const succeed = useCallback((operation: ArtworkOperation) => {
     pendingRef.current = false;
     setStatus({ phase: 'success', operation });
-  }, []);
+    if (operation !== 'import') onOutput?.();
+  }, [onOutput]);
 
   const fail = useCallback((operation: ArtworkOperation, code: ArtworkActionErrorCode) => {
     pendingRef.current = false;
@@ -434,6 +437,7 @@ export function useArtworkActions({
       });
       pendingRef.current = false;
       setStatus({ phase: 'success', operation: 'export', quick });
+      onOutput?.();
       return true;
     } catch (error) {
       if (imageJob.current !== job) return false;
@@ -445,7 +449,7 @@ export function useArtworkActions({
     } finally {
       if (imageJob.current === job) imageJob.current = null;
     }
-  }, [begin, createImageRequest]);
+  }, [begin, createImageRequest, onOutput]);
 
   const exportAnimation = useCallback(async (
     submission: AnimationExportWorkspaceSubmission,

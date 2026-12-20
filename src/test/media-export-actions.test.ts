@@ -16,20 +16,22 @@ afterEach(() => { window.gtag = undefined; vi.resetAllMocks(); });
 
 function setup() {
   const send = vi.fn();
+  const onOutput = vi.fn();
   window.gtag = send;
   const canvas = document.createElement('canvas');
   const settings = quickPngSettings(canvas);
   if (!settings.ok) throw Error(settings.code);
   const hook = renderHook(() => useArtworkActions({
+    onOutput,
     document: DEFAULT_FRACTAL_DOCUMENT, effectiveIterations: 333, getCanvas: () => canvas,
     loadDocument: vi.fn(), cloudDraft: { identity: null, saveDraft: vi.fn(), savePhase: 'idle' },
   }));
   const start = () => hook.result.current.exportImage(settings.value, 'quick_png');
-  return { ...hook, start, events: () => send.mock.calls.map(call => call[1]) };
+  return { ...hook, start, onOutput, events: () => send.mock.calls.map(call => call[1]) };
 }
 
 it('ignores late delivery and keeps a newer task locked even when status clears', async () => {
-  const { result, start, events } = setup();
+  const { result, start, events, onOutput } = setup();
   const first = Promise.withResolvers<Blob>();
   const next = Promise.withResolvers<Blob>();
   vi.mocked(exportImageBlob).mockReturnValueOnce(first.promise).mockReturnValueOnce(next.promise);
@@ -48,6 +50,7 @@ it('ignores late delivery and keeps a newer task locked even when status clears'
   expect(vi.mocked(exportImageBlob).mock.calls[0][1].aborted).toBe(true);
   expect(vi.mocked(exportImageBlob).mock.calls[1][0].document.render.maxIterations).toBe(333);
   expect(handoffMediaExportDownload).toHaveBeenCalledOnce();
+  expect(onOutput).toHaveBeenCalledOnce();
   expect(events()).toEqual(['export_start', 'export_cancel', 'export_start', 'export_fractal']);
 });
 

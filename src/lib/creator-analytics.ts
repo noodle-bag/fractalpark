@@ -155,7 +155,7 @@ export class CreatorAnalyticsSession {
     });
   }
 
-  renderComplete(attribution: CreatorChangeAttribution | null): void {
+  renderComplete(attribution: CreatorChangeAttribution | null): boolean {
     const renderWeekKey = this.weekKey();
     if (!this.hasSuccessfulRender || this.baselineWeekKey !== renderWeekKey) {
       const firstSuccessfulRender = !this.hasSuccessfulRender;
@@ -173,7 +173,7 @@ export class CreatorAnalyticsSession {
           ...trafficParams(this.trafficClass),
         });
       }
-      return;
+      return false;
     }
 
     if (
@@ -182,7 +182,7 @@ export class CreatorAnalyticsSession {
       attribution.weekKey !== renderWeekKey ||
       attribution.changeId !== this.latestChange.changeId
     ) {
-      return;
+      return false;
     }
 
     this.latestChange = null;
@@ -196,5 +196,6 @@ export class CreatorAnalyticsSession {
       this.loopCompleteWeekKey = renderWeekKey;
       this.tracker('creator_loop_complete', params);
     }
+    return true;
   }
 }

@@ -1431,6 +1431,10 @@
       "animation": "Animation"
     },
     "artworkActions": {
+      "outputHint": {
+        "message": "Want to keep this image? Download PNG or use Export Media to change the size.",
+        "dismiss": "Dismiss tip"
+      },
       "quick": {
         "action": "Download PNG",
         "hint": "Current view · 1080 px short side",

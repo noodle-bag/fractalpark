@@ -12,7 +12,6 @@ test.setTimeout(90_000);
 
 async function installRecorder(page: Page) {
   await page.addInitScript((storageKey) => {
-    localStorage.setItem('fractalpark.analytics.consent.v1', 'granted');
     window.gtag = (...args: unknown[]) => {
       const events = JSON.parse(sessionStorage.getItem(storageKey) ?? '[]');
       events.push(args);
@@ -37,7 +36,9 @@ test('measures one ordered creator loop and excludes non-user renders', async ({
     timeout: 30_000,
   });
   await expect.poll(() => eventsNamed(page, 'first_render_complete')).toHaveLength(1);
-  await expect.poll(() => eventsNamed(page, 'creator_render_complete')).toHaveLength(1);
+  expect(await eventsNamed(page, 'creator_render_complete')).toHaveLength(0);
+  const hint = page.getByTestId('output-hint');
+  await expect(hint).toHaveCount(0);
   await expect.poll(() => eventsNamed(page, 'remix_complete')).toHaveLength(1);
   expect((await eventsNamed(page, 'remix_complete'))[0][2]).toMatchObject({
     source_type: 'formula',
@@ -56,7 +57,9 @@ test('measures one ordered creator loop and excludes non-user renders', async ({
 
   await canvas.hover();
   await page.mouse.wheel(0, -300);
-  await expect.poll(() => eventsNamed(page, 'creator_change')).toHaveLength(1);
+  await expect(hint).toBeVisible({ timeout: 30_000 });
+  await hint.getByRole('button', { name: 'Dismiss tip' }).click();
+  await expect(hint).toHaveCount(0);
   await expect.poll(() => eventsNamed(page, 'creator_loop_complete'), {
     timeout: 30_000,
   }).toHaveLength(1);
@@ -72,29 +75,51 @@ test('measures one ordered creator loop and excludes non-user renders', async ({
 
   await page.getByRole('button', { name: 'Reset Artwork' }).click();
   await page.getByRole('button', { name: 'Reset', exact: true }).click();
-  await expect.poll(() => eventsNamed(page, 'creator_change')).toHaveLength(2);
-  expect((await eventsNamed(page, 'creator_change'))[1][2]).toMatchObject({
-    change_type: 'reset',
-  });
+  await expect(canvas).toHaveAttribute('data-render-status', 'ready', { timeout: 30_000 });
+  await expect(hint).toHaveCount(0);
 
   await page.getByRole('button', { name: 'Reset Artwork' }).click();
   await page.getByRole('button', { name: 'Reset', exact: true }).click();
   await expect(canvas).toHaveAttribute('data-render-status', 'ready', {
     timeout: 30_000,
   });
-  expect(await eventsNamed(page, 'creator_change')).toHaveLength(2);
+  expect(await eventsNamed(page, 'creator_change')).toHaveLength(0);
 
   await canvas.hover();
   await page.mouse.wheel(0, -300);
-  await expect.poll(() => eventsNamed(page, 'creator_change')).toHaveLength(3);
+  await expect(hint).toHaveCount(0);
   await expect(canvas).toHaveAttribute('data-render-status', 'ready', {
     timeout: 30_000,
   });
   expect(await eventsNamed(page, 'creator_loop_complete')).toHaveLength(1);
 
   await page.reload();
+  await expect(hint).toHaveCount(0);
   await expect(canvas).toHaveAttribute('data-render-status', 'ready', {
     timeout: 30_000,
   });
   expect(await eventsNamed(page, 'creator_loop_complete')).toHaveLength(1);
+});
+
+test('mobile output hint works without analytics or storage and stays in the inspector', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'sessionStorage', { get() { throw new Error('denied'); } });
+  });
+  await page.goto('/en/explore');
+  const canvas = page.getByTestId('fractal-canvas');
+  await expect(canvas).toHaveAttribute('data-render-status', 'ready', { timeout: 30_000 });
+  const hint = page.getByTestId('output-hint');
+  await expect(hint).toHaveCount(0);
+  await canvas.hover();
+  await page.mouse.wheel(0, -300);
+  await expect(hint).toBeVisible({ timeout: 30_000 });
+  await hint.scrollIntoViewIfNeeded();
+  const box = await canvas.boundingBox();
+  expect((await hint.boundingBox())!.y).toBeGreaterThanOrEqual(box!.y + box!.height - 1);
+  await hint.getByRole('button').click();
+  await canvas.hover();
+  await page.mouse.wheel(0, 300);
+  await expect(canvas).toHaveAttribute('data-render-status', 'ready');
+  await expect(hint).toHaveCount(0);
 });
