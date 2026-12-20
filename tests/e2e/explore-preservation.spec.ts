@@ -137,8 +137,10 @@ test('a frozen custom project preserves view, transform and keyframes across iso
   await page.getByRole('button', { name: 'Import Project', exact: true }).click();
   await (await choosing).setFiles({ name: 'portable.fractal.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(result.value)) });
   await ready(page, document.formula.formulaId);
+  // Legacy keyframes without a speed reopen at the normal playback rate.
+  const expected = { ...document, animation: { ...document.animation, speed: 1 } };
   const exported = await downloadEnvelope(page);
-  for (const key of ['formula', 'scene', 'coloring', 'transform', 'animation', 'render'] as const) expect(exported.envelope.document[key]).toEqual(document[key]);
+  for (const key of ['formula', 'scene', 'coloring', 'transform', 'animation', 'render'] as const) expect(exported.envelope.document[key]).toEqual(expected[key]);
   expect(exported.envelope.assets?.formulas).toEqual(result.value.assets?.formulas);
   await page.close();
   const destination = await browser.newContext({ baseURL: process.env.BASE_URL || 'http://localhost:3000', viewport: { width: 320, height: 844 } });
@@ -153,7 +155,7 @@ test('a frozen custom project preserves view, transform and keyframes across iso
     await (await chooser).setFiles({ name: 'portable.fractal.json', mimeType: 'application/json', buffer: exported.buffer });
     await ready(imported, document.formula.formulaId);
     const recovered = await downloadEnvelope(imported);
-    for (const key of ['formula', 'scene', 'coloring', 'transform', 'animation', 'render'] as const) expect(recovered.envelope.document[key]).toEqual(document[key]);
+    for (const key of ['formula', 'scene', 'coloring', 'transform', 'animation', 'render'] as const) expect(recovered.envelope.document[key]).toEqual(expected[key]);
     expect(recovered.envelope.assets?.formulas).toEqual(result.value.assets?.formulas);
   } finally { await destination.close(); }
 });

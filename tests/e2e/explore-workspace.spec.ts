@@ -187,6 +187,8 @@ test('animation speed snaps across pointer and keyboard input and restores from 
   await expect(slider).toHaveValue('1');
   await expect(slider).toHaveAttribute('aria-valuetext', '0.5×');
 
+  await slider.scrollIntoViewIfNeeded();
+  await expect(slider).toBeInViewport();
   const box = (await slider.boundingBox())!;
   await page.mouse.click(box.x + box.width - 2, box.y + box.height / 2);
   await expect(slider).toHaveValue('12');
@@ -248,6 +250,10 @@ test('animation export workspace exposes approved profiles, summary and a real c
   await expect(animationImage).toBeVisible({ timeout: 45_000 });
   await dialog.getByRole('combobox', { name: 'Size' }).selectOption('portrait-uhd');
   await expect(dialog.getByTestId('media-export-animation-summary')).toContainText('2160 × 3840');
+  await expect.poll(() => animationImage.evaluate(element => {
+    const image = element as HTMLImageElement;
+    return [image.naturalWidth, image.naturalHeight];
+  }), { timeout: 45_000 }).toEqual([405, 720]);
   await expect.poll(async () => {
     const box = await animationPreview.boundingBox();
     return box ? box.width / box.height : 0;
@@ -383,7 +389,9 @@ for (const width of [390, 320]) {
     await expect(panel).not.toHaveAttribute('data-position');
     await expect(page.getByRole('tab', { name: 'Formula', exact: true })).toBeVisible();
     await expect(page.getByTestId('explore-artwork-bar')).toBeVisible();
-    const compactActions = page.getByTestId('explore-artwork-bar').getByRole('button');
+    const compactActions = page.getByTestId('explore-artwork-bar').locator('[data-wrapped]').getByRole('button');
+    await expect(compactActions).toHaveCount(5);
+    await expect(page.getByTestId('quick-png').getByRole('button')).toHaveAttribute('data-variant', 'default');
     for (const action of await compactActions.all()) {
       await expect(action).toHaveAttribute('data-variant', 'ghost');
     }
@@ -537,7 +545,12 @@ test('seven locales retain complete mobile actions and all Tabs in the split pan
       const panel = page.getByTestId('explore-inspector');
       await expect(panel).toHaveAttribute('data-layout', 'mobile');
       await expect(page.getByTestId('explore-artwork-bar')).toBeVisible();
-      const actions = page.getByTestId('explore-artwork-bar').getByRole('button');
+      const bar = page.getByTestId('explore-artwork-bar');
+      const quick = bar.getByTestId('quick-png').getByRole('button');
+      await expect(quick).toBeEnabled();
+      await quick.scrollIntoViewIfNeeded();
+      await expect(quick).toBeInViewport();
+      const actions = bar.locator('[data-wrapped]').getByRole('button');
       await expect(actions).toHaveCount(5);
       for (const action of await actions.all()) {
         await action.scrollIntoViewIfNeeded();

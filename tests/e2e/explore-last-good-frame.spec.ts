@@ -140,6 +140,7 @@ test(`Lucky keeps old pixels through loading, resize and supersession at ${width
   expect(await pixels(page)).toBe(before);
   await expect(saveButton).toBeDisabled();
   await expect(page.getByRole('button', { name: 'Export Media', exact: true })).toBeDisabled();
+  await expect(page.getByTestId('quick-png').getByRole('button')).toBeDisabled();
   await page.setViewportSize({ width: width === 390 ? 360 : 1100, height: 800 });
   expect(await pixels(page)).toBe(before);
   await page.screenshot({ path: testInfo.outputPath('retained-frame.png') });
@@ -166,6 +167,7 @@ test(`Lucky keeps old pixels through loading, resize and supersession at ${width
   expect(await page.evaluate(() => window.lastGoodFrameProbe.painted)).toEqual([target]);
   await expect(saveButton).toBeEnabled();
   await expect(page.getByRole('button', { name: 'Export Media', exact: true })).toBeEnabled();
+  await expect(page.getByTestId('quick-png').getByRole('button')).toBeEnabled();
 });
 }
 

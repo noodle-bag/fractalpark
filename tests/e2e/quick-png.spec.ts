@@ -45,3 +45,52 @@ for (const [width, height] of [[390, 844], [1366, 768]]) {
     await expect(button).toBeEnabled();
   });
 }
+
+test('guide Remix allows cancellation during decode, then a single successful retry', async ({ page }) => {
+  test.setTimeout(150_000);
+  await page.route(url => !['localhost', '127.0.0.1'].includes(url.hostname), route => route.abort());
+  await page.addInitScript(() => {
+    window.gtag = (command, name, params) => {
+      if (command !== 'event') return;
+      const events = JSON.parse(sessionStorage.getItem('events') ?? '[]');
+      sessionStorage.setItem('events', JSON.stringify([...events, [name, params]]));
+    };
+  });
+  await page.goto('/en/formulas/mandelbrot');
+  await page.getByRole('link', { name: 'Remix in Explorer' }).click();
+  const canvas = page.getByTestId('fractal-canvas');
+  await expect(canvas).toHaveAttribute('data-render-status', 'ready', { timeout: 45_000 });
+  await canvas.hover();
+  await page.mouse.wheel(0, -240);
+  await expect(page.getByTestId('output-hint')).toBeVisible({ timeout: 30_000 });
+  const quick = page.getByTestId('quick-png');
+  const download = quick.getByRole('button', { name: 'Download PNG' });
+  const downloads: string[] = [];
+  page.on('download', file => downloads.push(file.suggestedFilename()));
+  await page.evaluate(() => {
+    const decode = window.createImageBitmap.bind(window);
+    window.createImageBitmap = async (...args: Parameters<typeof createImageBitmap>) => {
+      if (args[0] instanceof Blob && args[0].type === 'image/png') {
+        window.createImageBitmap = decode;
+        document.body.dataset.decoding = 'true';
+        await new Promise<void>(resolve => window.addEventListener('resume-decode', () => resolve(), { once: true }));
+      }
+      return decode(...args);
+    };
+  });
+  await download.click();
+  await expect(page.locator('body')).toHaveAttribute('data-decoding', 'true', { timeout: 55_000 });
+  await quick.getByRole('button', { name: 'Cancel' }).press('Enter');
+  await expect(download).toBeFocused();
+  await page.evaluate(() => window.dispatchEvent(new Event('resume-decode')));
+  await expect(quick).toContainText('Canceled');
+  const retry = page.waitForEvent('download', { timeout: 55_000 });
+  await download.click();
+  await retry;
+  await expect(quick).toContainText('Download sent');
+  expect(downloads).toHaveLength(1);
+  const events: [string, { entry?: string }][] = await page.evaluate(() => JSON.parse(sessionStorage.getItem('events') ?? '[]'));
+  expect(events.filter(([, data]) => data?.entry === 'quick_png').map(([name]) => name))
+    .toEqual(['export_entry_view', 'export_start', 'export_cancel', 'export_start', 'export_fractal']);
+  expect(events.some(([name]) => name === 'export_workspace_open')).toBe(false);
+});

@@ -32,16 +32,11 @@ async function expectEvent(
   name: string,
   params: Record<string, string | number | boolean>
 ) {
-  await expect
-    .poll(async () =>
-      (await readEvents(page)).filter(
-        ([command, eventName, eventParams]) =>
-          command === 'event' &&
-          eventName === name &&
-          JSON.stringify(eventParams) === JSON.stringify(params)
-      ).length
-    )
-    .toBe(1);
+  await expect.poll(async () => (await readEvents(page))
+    .filter(([command, eventName]) => command === 'event' && eventName === name)
+    .map(([, , eventParams]) => eventParams)
+    .filter(eventParams => Object.entries(params).every(([key, value]) => eventParams?.[key] === value))
+  ).toEqual([{ ...params, traffic_type: 'internal', traffic_class: 'automation' }]);
 }
 
 test.describe('Remix provenance and content analytics', () => {
