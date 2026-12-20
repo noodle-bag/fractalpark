@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 import { join } from 'node:path';
+import { clientMessages } from '@/i18n/client-messages';
 import {
   DEFAULT_LOCALE,
   HTML_LANG,
@@ -23,6 +24,16 @@ vi.mock('next/font/google', () => ({
 }));
 
 describe('locale metadata maps', () => {
+  it.each(SUPPORTED_LOCALES)('keeps %s guide prose server-side without losing client keys', locale => {
+    const source = JSON.parse(readFileSync(join(process.cwd(), 'messages', locale + '.json'), 'utf8'));
+    const { entries, ...remaining } = source.formulas;
+    const result = clientMessages(source);
+    expect(result).toEqual({ ...source, formulas: remaining });
+    expect(Object.keys(source.formulas.entries)).toHaveLength(21);
+    expect(JSON.stringify(source).length - JSON.stringify(result).length)
+      .toBeGreaterThanOrEqual(JSON.stringify(entries).length);
+  });
+
   it('allows child route fallbacks while rejecting unsupported locale values', () => {
     expect(dynamicParams).toBe(true);
     for (const locale of SUPPORTED_LOCALES) {
