@@ -1,37 +1,32 @@
 # FractalPark
 
-> FractalPark is an open-source, formula-first fractal knowledge and creation platform with growing Fractint-compatible FRM support, working to bring Fractint’s formula heritage into the modern browser.
+FractalPark is an open-source, formula-first fractal knowledge and creation platform with published formula source you can read and run, plus a distinct Classic-compatible formula editor.
 
-## Overview
+Version 0.4.22
 
-FractalPark is a free, open-source (MIT) WebGL application that renders entirely in the browser. Anyone can explore, learn, and create mathematical fractal art without installation or an account; saving artworks and custom formulas uses email one-time-code sign-in and a private cloud library, and publishing to the community gallery is always explicit. The default entry point is Explore, the interactive fractal workspace.
+The Formula Atlas covers 534 published Standard Definitions in 7 structural families. The 94 Classic formulas are part of that total. There are 21 in-depth Formula Guides and 26 curated gallery presets.
 
-## Pages
+Create in a browser with WebGL, without signing in. Export PNG or JPEG images locally. MP4 and WebM animation export depends on browser and device support. Download a project file to keep editing. Email sign-in enables a private cloud library. Community publishing requires a separate action.
 
-- [Explore](https://www.fractalpark.com/en/explore): Default landing and interactive fractal workspace with 94 formulas, real-time controls, URL sharing, and PNG export
-- [Formula Atlas](https://www.fractalpark.com/en/formulas): Directory of 94 built-in formulas across 7 families, linking to 21 in-depth Formula Guides
-- [FRM Guide](https://www.fractalpark.com/en/formulas/frm): Fractint-compatible FRM language guide — development, support matrix, core syntax, and tutorials
-- [FRM Editor](https://www.fractalpark.com/en/formulas/editor): Standalone FRM authoring workflow with import, diagnostics, and preview
-- [Gallery](https://www.fractalpark.com/en/gallery): Published preset collection, community gallery, and the owner's cloud artworks
-- [Drift](https://www.fractalpark.com/en/drift): Immersive full-viewport preset slideshow (experiential page; marked `noindex, follow`, excluded from the sitemap)
-- [About](https://www.fractalpark.com/en/about): Project facts, current boundaries, future directions, and open-source details
+The software is MIT licensed. Check each Formula Record for source, attribution, and reuse terms. Published community images use CC BY 4.0. Publishing your own custom formula source requires an explicit MIT grant. Private saving does not publish your work.
 
-## Core Features
+## Start here
 
-- **94 Built-in Formulas**: Mandelbrot, Julia, Burning Ship, Tricorn, Phoenix, Newton, Magnet, Lambda, McMullen, rational, transcendental, and more, across 7 families
-- **21 Formula Guides**: In-depth bilingual guides with math, history, visual character, and live examples
-- **Fractint-compatible FRM**: Custom formula editor using Fractint-style .frm compatibility and FractalPark native directives with real-time compilation (a growing, tested subset — not a complete Fractint reimplementation)
-- **7 Transform Plugins**: Kaleidoscope, Mobius, Inversion, Polar, Sinusoidal, Spherical, None
-- **Coloring System**: 9 coloring modes with orbit channel support
-- **Real-time Rendering**: WebGL GPU acceleration with SSAA options
-- **High-res Export**: PNG export with tiled rendering for large images, up to 4x
-- **Cloud Library**: Artworks and custom formulas saved behind email one-time-code sign-in (no passwords); anonymous creation stays fully usable
-- **Community Gallery**: Explicit publishing under CC BY 4.0; artworks using a custom formula also publish the formula source under MIT
-- **Multilingual**: Interface in English, Simplified Chinese, Portuguese, Korean, Russian, Spanish, and French
+- [Explore](https://www.fractalpark.com/en/explore)
+- [Formula Atlas](https://www.fractalpark.com/en/formulas)
+- [Standard Formula directory](https://www.fractalpark.com/en/formulas/directory)
+- [Mandelbrot guide](https://www.fractalpark.com/en/formulas/00e14aa8-b766-54ea-a359-3f5d20d329b7)
+- [Burning Ship guide](https://www.fractalpark.com/en/formulas/2ab193f5-4919-5e5c-a9fb-c1a0e3f5eb02)
+- [Classic-compatible FRM subset](https://www.fractalpark.com/en/formulas/frm)
+- [FRM Editor](https://www.fractalpark.com/en/formulas/editor)
+- [Gallery](https://www.fractalpark.com/en/gallery)
+- [About and project boundaries](https://www.fractalpark.com/en/about)
+
+Explore, Atlas and Gallery are available in English, Simplified Chinese, Spanish, Portuguese, French, Korean and Russian.
 
 ## URL Parameters
 
-Fractal state is URL-serializable. The live schema uses compact keys from `src/lib/url-params.ts`.
+Explore links encode supported view settings. Use project files for portable artwork and dependencies. The reference implementation is src/lib/url-params.ts.
 
 Core view:
 - `cx`, `cy`: center coordinates

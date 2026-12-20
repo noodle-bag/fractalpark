@@ -1954,7 +1954,7 @@
       "whatIsHeading": "Qu'est-ce que FractalPark ?",
       "whatIsAnswer": "FractalPark est une plateforme gratuite et open source (MIT) de connaissances et de création fractales qui effectue tout le rendu dans ton navigateur avec WebGL : {formulaCount} définitions standard publiées dans {formulaFamilyCount} familles structurelles, dont {classicFormulaCount} appartiennent également à la collection Classic ; une source FRM-like v1 publiée ; un flux de travail d’Éditeur FRM compatible Classic ; et l’export PNG haute résolution. La création ne demande aucun compte ; enregistrer des œuvres et des formules utilise la connexion par e-mail et une bibliothèque cloud privée.",
       "capabilitiesHeading": "Fonctionnalités principales",
-      "capabilitiesIntro": "{formulaCount} définitions standard publiées dans {formulaFamilyCount} familles structurelles · dont {classicFormulaCount} appartiennent aussi à la collection Classic · {formulaGuideCount} guides de formules approfondis · {transformCount} transformations · {coloringModeCount} modes de colorisation · URL partageables · export PNG jusqu'à {maxExportScale}×",
+      "capabilitiesIntro": "{formulaCount} définitions standard publiées dans {formulaFamilyCount} familles structurelles · dont {classicFormulaCount} appartiennent aussi à la collection Classic · {formulaGuideCount} guides de formules approfondis · {transformCount} transformations · {coloringModeCount} modes de colorisation · URL partageables · d’images PNG et JPEG et, sur les appareils compatibles, d’animations MP4 et WebM",
       "linksHeading": "Continue à explorer",
       "links": {
         "formulas": "Atlas des formules — chaque formule avec ses maths, son histoire et des exemples en direct",
@@ -2055,7 +2055,7 @@
     },
     "gallery": {
       "title": "Ma galerie | Collection personnelle de fractales - FractalPark",
-      "description": "Ta galerie personnelle d'art fractal. Enregistre, organise et partage tes créations fractales préférées."
+      "description": "Découvrez les fractales sélectionnées et les publications de la communauté. Connectez-vous pour gérer vos œuvres privées."
     },
     "about": {
       "title": "À propos | Générateur de fractales open source dans le navigateur - FractalPark",
@@ -2107,6 +2107,8 @@
     "next": "Préréglage suivant"
   },
   "publicProject": {
+    "mediaDescription": "FractalPark est un générateur de fractales open source sous licence MIT fonctionnant dans le navigateur, qui utilise WebGL pour le rendu GPU en temps réel. Il propose {formulaCount} définitions standard publiées dans {formulaFamilyCount} familles structurelles, dont {classicFormulaCount} appartiennent également à la collection Classic ; {formulaGuideCount} Formula Guides ; une source FRM-like v1 publiée ; un Éditeur FRM distinct compatible Classic avec transpilation AST-vers-GLSL ; {transformCount} plugins de transformation UV ; {coloringModeCount} modes de coloration ; des URL partageables ; une bibliothèque cloud avec connexion par e-mail pour les œuvres et les formules ; la publication communautaire ; et l’export d’images PNG et JPEG et, sur les appareils compatibles, d’animations MP4 et WebM. Construit avec Next.js, React et TypeScript.",
+    "overview": "Plateforme open source de connaissances et de création fractales, centrée sur les formules, dans ton navigateur : 534 définitions standard publiées dans 7 familles structurelles, dont 94 appartiennent également à la collection Classic ; rendu WebGL en temps réel ; source FRM-like v1 publiée ; Éditeur FRM compatible Classic ; et export d’images PNG et JPEG et, sur les appareils compatibles, d’animations MP4 et WebM.",
     "tagline": "FractalPark est une plateforme open source de connaissances et de création fractales, centrée sur les formules, avec une source de formule publiée que tu peux lire et exécuter, ainsi qu’un Éditeur de formules distinct compatible Classic.",
     "definition": "FractalPark est une application WebGL gratuite et open source (MIT) pour explorer, apprendre et créer de l’art fractal. Elle fournit {formulaCount} définitions standard publiées dans {formulaFamilyCount} familles structurelles, dont {classicFormulaCount} appartiennent également à la collection Classic ; {formulaGuideCount} Formula Guides approfondis ; une source FRM-like v1 publiée ; un Éditeur FRM autonome compatible Classic ; et une Gallery communautaire. Le rendu s’exécute dans ton navigateur ; enregistrer des œuvres et des formules utilise la connexion par e-mail et une bibliothèque cloud privée.",
     "aiDescription": "FractalPark est un générateur de fractales open source sous licence MIT fonctionnant dans le navigateur, qui utilise WebGL pour le rendu GPU en temps réel. Il propose {formulaCount} définitions standard publiées dans {formulaFamilyCount} familles structurelles, dont {classicFormulaCount} appartiennent également à la collection Classic ; {formulaGuideCount} Formula Guides ; une source FRM-like v1 publiée ; un Éditeur FRM distinct compatible Classic avec transpilation AST-vers-GLSL ; {transformCount} plugins de transformation UV ; {coloringModeCount} modes de coloration ; des URL partageables ; une bibliothèque cloud avec connexion par e-mail pour les œuvres et les formules ; la publication communautaire ; et l’export PNG haute résolution jusqu’à {maxExportScale}x. Construit avec Next.js, React et TypeScript.",
@@ -2126,7 +2128,7 @@
       },
       "saveExport": {
         "title": "Enregistrer et partager",
-        "summary": "Enregistre des œuvres et des formules personnalisées dans ton cloud privé avec connexion par e-mail et retrouve-les sur n'importe quel appareil, publie des pièces dans la galerie communautaire, ou crée anonymement et exporte des images PNG haute résolution jusqu'à 4× avec anticrénelage SSAA."
+        "summary": "Connectez-vous par e-mail pour conserver vos œuvres et formules en privé. La publication est facultative. Sans compte, exportez des images PNG ou JPEG et, sur les appareils compatibles, des animations MP4 ou WebM."
       }
     },
     "boundariesHeading": "Limites actuelles et orientations futures",

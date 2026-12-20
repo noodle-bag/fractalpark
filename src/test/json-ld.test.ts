@@ -37,7 +37,8 @@ describe('SoftwareApplication JSON-LD builder', () => {
     expect(features).toContain(`${facts.coloringModeCount} coloring modes`);
     expect(features).toContain(`${facts.transformCount} UV transform plugins`);
     expect(features).toContain(`${facts.formulaGuideCount} in-depth Formula Guides`);
-    expect(features).toContain(`${facts.maxExportScale}×`);
+    expect(features).toContain('PNG and JPEG image export');
+    expect(features).toContain('MP4 and WebM animations on supported devices');
     expect(features).toContain('tested Classic-compatible FRM subset');
     expect(features).toContain('private cloud library with email sign-in');
     expect(features).not.toMatch(/\b7 coloring modes\b/);
