@@ -28,6 +28,7 @@ export function GoogleAnalytics({
             allow_google_signals: false,
             allow_ad_personalization_signals: false
           });
+          window.dispatchEvent(new Event('fractalpark:analytics-ready'));
         `}
       </Script>
     </>

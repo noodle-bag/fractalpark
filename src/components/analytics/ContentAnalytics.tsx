@@ -6,7 +6,7 @@ import {
   useRef,
   type AnchorHTMLAttributes,
 } from 'react';
-import { trackEvent } from './PageViewTracker';
+import { onAnalyticsReady, trackEvent } from './PageViewTracker';
 
 type AnalyticsParams = Record<string, string | number | boolean>;
 
@@ -28,9 +28,11 @@ export function ContentViewTracker({
 
   useEffect(() => {
     if (lastSentIdentityRef.current === identity) return;
-    if (trackEvent(eventName, eventParams)) {
-      lastSentIdentityRef.current = identity;
-    }
+    return onAnalyticsReady(() => {
+      if (trackEvent(eventName, eventParams)) {
+        lastSentIdentityRef.current = identity;
+      }
+    });
   }, [eventName, eventParams, identity]);
 
   return null;

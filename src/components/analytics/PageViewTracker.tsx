@@ -20,16 +20,31 @@ export function PageViewTracker() {
 
   useEffect(() => {
     const path = pathname?.split('?')[0] ?? '';
-    if (path && path !== lastPathRef.current) {
+    if (!path || path === lastPathRef.current) return;
+    return onAnalyticsReady(() => {
       const sent = trackEvent('page_view', {
         page_path: path,
         page_location: window.location.origin + path,
       });
       if (sent) lastPathRef.current = path;
-    }
+    });
   }, [pathname]);
 
   return null;
+}
+
+/** Keep only the mounted view. The inline GA bootstrap installs the queue. */
+export function onAnalyticsReady(send: () => void) {
+  const name = 'fractalpark:analytics-ready';
+  const cancel = () => window.removeEventListener(name, ready);
+  function ready() {
+    if (typeof window.gtag !== 'function') return;
+    cancel();
+    send();
+  }
+  window.addEventListener(name, ready);
+  ready();
+  return cancel;
 }
 
 /** Sends a custom event without affecting the product action. */
@@ -42,9 +57,14 @@ export function trackEvent(
     typeof window.gtag !== 'function'
   ) return false;
 
-  window.gtag('event', eventName, {
-    ...params,
-    ...getAnalyticsTrafficParams(),
-  });
-  return true;
+  try {
+    window.gtag('event', eventName, {
+      ...params,
+      ...getAnalyticsTrafficParams(),
+    });
+    return true;
+  } catch {
+    // A blocked or broken analytics script must never fail a product action.
+    return false;
+  }
 }

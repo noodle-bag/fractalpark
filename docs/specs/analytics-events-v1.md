@@ -54,12 +54,15 @@ automatic page views remain disabled.
 
 ### `view_formula`
 
-Sent once after hydration of a canonical formula guide page.
+Sent once after hydration of a canonical formula guide page. Both page and
+guide views can wait for the inline GA queue to initialize. They discard
+pending views on navigation or unmount. Regular records without a guide
+do not emit this event.
 
 | Property | Type | Required |
 |---|---|---|
 | `formula_id` | catalog formula ID | yes |
-| `locale` | `en` or `zh` | yes |
+| `locale` | supported route locale | yes |
 
 The event is not sent for Atlas directory entries that link directly to
 Explore.

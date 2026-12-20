@@ -8,6 +8,29 @@ import {
 import { CopyPageLinkButton } from '@/components/artwork/CopyPageLinkButton';
 
 describe('content analytics', () => {
+  it('sends only the still mounted guide when analytics initializes late', () => {
+    const view = (id: string) => <StrictMode><ContentViewTracker
+      eventName="view_formula" eventParams={{ formula_id: id, locale: 'es' }}
+    /></StrictMode>;
+    const { rerender, unmount } = render(view('mandelbrot'));
+    rerender(view('burningShip'));
+    window.gtag = vi.fn();
+    window.dispatchEvent(new Event('fractalpark:analytics-ready'));
+    window.dispatchEvent(new Event('fractalpark:analytics-ready'));
+    expect(window.gtag).toHaveBeenCalledTimes(1);
+    expect(window.gtag).toHaveBeenCalledWith('event', 'view_formula',
+      expect.objectContaining({ formula_id: 'burningShip' }));
+    rerender(view('mandelbrot'));
+    rerender(view('burningShip'));
+    expect(window.gtag).toHaveBeenCalledTimes(3);
+    window.gtag = undefined;
+    rerender(view('lambda'));
+    unmount();
+    window.gtag = vi.fn();
+    window.dispatchEvent(new Event('fractalpark:analytics-ready'));
+    expect(window.gtag).not.toHaveBeenCalled();
+  });
+
   afterEach(() => {
     window.gtag = undefined;
   });

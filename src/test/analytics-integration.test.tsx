@@ -1,9 +1,12 @@
 import { render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { GoogleAnalytics } from '@/components/analytics/GoogleAnalytics';
-import { trackEvent } from '@/components/analytics/PageViewTracker';
+import { PageViewTracker, trackEvent } from '@/components/analytics/PageViewTracker';
 import { getAnalyticsTrafficParams } from '@/lib/analytics-traffic';
 import { trackFormulaSelection } from '@/lib/creator-analytics';
+
+const pathname = vi.hoisted(() => vi.fn(() => '/en/explore'));
+vi.mock('next/navigation', () => ({ usePathname: pathname }));
 
 vi.mock('next/script', () => ({
   default: ({ src, children }: { src?: string; children?: React.ReactNode }) => (
@@ -62,6 +65,7 @@ describe('analytics integration', () => {
     const scripts = screen.getAllByTestId('analytics-script');
     expect(scripts[0]).toHaveAttribute('data-src', 'https://www.googletagmanager.com/gtag/js?id=G-TEST123');
     expect(scripts[1]).toHaveTextContent('send_page_view: false');
+    expect(scripts[1]).toHaveTextContent('fractalpark:analytics-ready');
     expect(scripts[1]).toHaveTextContent('allow_google_signals: false');
   });
 
@@ -76,5 +80,21 @@ describe('analytics integration', () => {
 
   it('does not affect product actions when analytics is unavailable', () => {
     expect(trackEvent('save_fractal')).toBe(false);
+    window.gtag = () => { throw new Error('blocked'); };
+    expect(trackEvent('export_fractal')).toBe(false);
+  });
+
+  it('handles late page bootstrap without replaying query edits', () => {
+    const { rerender } = render(<PageViewTracker />);
+    window.gtag = vi.fn();
+    window.dispatchEvent(new Event('fractalpark:analytics-ready'));
+    pathname.mockReturnValue('/en/explore?fm=m');
+    rerender(<PageViewTracker />);
+    expect(window.gtag).toHaveBeenCalledTimes(1);
+    pathname.mockReturnValue('/en/about');
+    rerender(<PageViewTracker />);
+    pathname.mockReturnValue('/en/explore');
+    rerender(<PageViewTracker />);
+    expect(window.gtag).toHaveBeenCalledTimes(3);
   });
 });
