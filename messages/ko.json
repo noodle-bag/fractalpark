@@ -1445,16 +1445,16 @@
         "session-expired": "세션이 만료됐어요. 계속 저장하려면 다시 로그인하세요."
       },
       "save": {
-        "short": "저장",
-        "label": "갤러리에 저장",
-        "title": "작품 저장",
+        "short": "임시 저장",
+        "label": "클라우드에 비공개로 임시 저장",
+        "title": "클라우드에 비공개로 임시 저장",
         "name": "이름",
         "placeholder": "이름을 입력하세요...",
         "confirm": "저장",
         "pending": "저장 중..."
       },
       "download": {
-        "short": "다운로드",
+        "short": "프로젝트 저장",
         "label": "프로젝트 다운로드"
       },
       "import": {
@@ -1492,7 +1492,7 @@
       },
       "status": {
         "save": {
-          "success": "갤러리에 저장했어요."
+          "success": "비공개로 저장했어요."
         },
         "download": {
           "success": "프로젝트를 다운로드했어요."

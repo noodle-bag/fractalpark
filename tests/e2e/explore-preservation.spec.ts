@@ -78,8 +78,8 @@ async function verifyPublishedArtworkRoundTrip(page: Page, navigation: 'menu' | 
   await page.locator('#julia-im').fill('-0.345678901');
   await page.locator('#julia-im').press('Enter');
   await ready(page);
-  await showArtworkActions(page, 'Save to Gallery');
-  await page.getByRole('button', { name: 'Save to Gallery', exact: true }).click();
+  await showArtworkActions(page, 'Save private cloud draft');
+  await page.getByRole('button', { name: 'Save private cloud draft', exact: true }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('textbox').fill('Precise artwork');
   await dialog.getByRole('button', { name: 'Save', exact: true }).click();

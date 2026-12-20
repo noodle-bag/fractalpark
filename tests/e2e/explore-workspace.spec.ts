@@ -299,7 +299,7 @@ for (const width of [1440, 1180]) {
     await power.press('Enter');
     await ready(page);
     expect(await page.getByRole('tab', { name: 'Formula', exact: true }).boundingBox()).toEqual(tabBounds);
-    await page.getByRole('button', { name: 'Export PNG', exact: true }).click();
+    await page.getByRole('button', { name: 'Export Media', exact: true }).click();
     await expect(page.getByRole('dialog')).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(page.getByTestId('explore-artwork-bar')).toBeVisible();
@@ -418,12 +418,12 @@ for (const width of [390, 320]) {
     await expect.poll(() => new URL(page.url()).searchParams.get('jre')).toBe('0.123457');
     await expect.poll(() => new URL(page.url()).searchParams.get('jim')).toBe('-0.345679');
     const editedUrl = page.url();
-    await page.getByRole('button', { name: 'Export PNG', exact: true }).click();
+    await page.getByRole('button', { name: 'Export Media', exact: true }).click();
     await expect(page.getByRole('dialog')).toBeVisible();
     await expect.poll(() => page.evaluate(() => history.state.fractalParkPanel?.modal)).toBe(true);
     await page.goBack();
     await expect(page.getByRole('dialog')).not.toBeVisible();
-    await expect(page.getByRole('button', { name: 'Export PNG', exact: true })).toBeFocused();
+    await expect(page.getByRole('button', { name: 'Export Media', exact: true })).toBeFocused();
     await expect(real).toHaveValue('0.123456789');
     await expect(imaginary).toHaveValue('-0.3456789');
     expect(page.url()).toBe(editedUrl);

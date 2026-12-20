@@ -1446,15 +1446,15 @@
       },
       "save": {
         "short": "Salvar",
-        "label": "Salvar na Galeria",
-        "title": "Salvar Obra",
+        "label": "Salvar rascunho privado na nuvem",
+        "title": "Salvar rascunho privado na nuvem",
         "name": "Nome",
         "placeholder": "Digite um nome…",
         "confirm": "Salvar",
         "pending": "Salvando…"
       },
       "download": {
-        "short": "Baixar",
+        "short": "Projeto",
         "label": "Baixar Projeto"
       },
       "import": {
@@ -1492,7 +1492,7 @@
       },
       "status": {
         "save": {
-          "success": "Salvo na Galeria."
+          "success": "Rascunho privado salvo."
         },
         "download": {
           "success": "Projeto baixado."

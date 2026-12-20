@@ -1445,25 +1445,25 @@
         "session-expired": "会话已过期，请重新登录后再保存。"
       },
       "save": {
-        "short": "保存",
-        "label": "保存到画廊",
-        "title": "保存作品",
+        "short": "云保存",
+        "label": "保存到私人云草稿",
+        "title": "保存到私人云草稿",
         "name": "名称",
         "placeholder": "输入名称...",
         "confirm": "保存",
         "pending": "保存中..."
       },
       "download": {
-        "short": "下载",
-        "label": "下载项目"
+        "short": "下载工程",
+        "label": "下载可继续编辑的工程文件"
       },
       "import": {
-        "short": "导入",
-        "label": "导入项目",
+        "short": "导入工程",
+        "label": "导入本地工程文件",
         "dropHint": "将 .fractal.json 文件拖放到这里"
       },
       "export": {
-        "short": "导出",
+        "short": "导出媒体",
         "label": "导出媒体",
         "title": "导出媒体",
         "description": "在浏览器本地生成图片或动画。",
@@ -1501,7 +1501,7 @@
       },
       "status": {
         "save": {
-          "success": "已保存到画廊。"
+          "success": "已保存私人草稿。"
         },
         "download": {
           "success": "项目已下载。"

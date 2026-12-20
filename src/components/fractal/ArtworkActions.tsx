@@ -425,7 +425,7 @@ function ActionButton({
         ? <LoaderCircle className="size-4 animate-spin" />
         : <Icon className="size-4" />
       }
-      {compact && <span className="whitespace-nowrap">{shortLabel}</span>}
+      {compact && <span className="max-w-full break-words text-center [overflow-wrap:anywhere]">{shortLabel}</span>}
     </Button>
   );
 }

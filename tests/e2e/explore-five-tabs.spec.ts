@@ -56,10 +56,10 @@ test.describe('Explore Five-Tab Structure', () => {
 
   test('should keep artwork actions visible across every tab and hide Share', async ({ page }) => {
     const actions = [
-      /save to gallery/i,
+      /Save private cloud draft/i,
       /download project/i,
       /import project/i,
-      /export png/i,
+      /Export Media/i,
       /reset artwork/i,
     ];
 

@@ -1445,16 +1445,16 @@
         "session-expired": "Ta session a expiré. Reconnecte-toi pour continuer à enregistrer."
       },
       "save": {
-        "short": "Enregistrer",
-        "label": "Enregistrer dans la galerie",
-        "title": "Enregistrer la création",
+        "short": "Brouillon",
+        "label": "Enregistrer un brouillon privé dans le cloud",
+        "title": "Enregistrer un brouillon privé dans le cloud",
         "name": "Nom",
         "placeholder": "Saisis un nom...",
         "confirm": "Enregistrer",
         "pending": "Enregistrement en cours..."
       },
       "download": {
-        "short": "Télécharger",
+        "short": "Projet",
         "label": "Télécharger le projet"
       },
       "import": {
@@ -1492,7 +1492,7 @@
       },
       "status": {
         "save": {
-          "success": "Enregistré dans la galerie."
+          "success": "Brouillon privé enregistré."
         },
         "download": {
           "success": "Projet téléchargé."

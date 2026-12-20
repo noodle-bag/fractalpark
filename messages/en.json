@@ -1445,16 +1445,16 @@
         "session-expired": "Your session expired. Sign in again to keep saving."
       },
       "save": {
-        "short": "Save",
-        "label": "Save to Gallery",
-        "title": "Save Artwork",
+        "short": "Save draft",
+        "label": "Save private cloud draft",
+        "title": "Save private cloud draft",
         "name": "Name",
         "placeholder": "Enter a name...",
         "confirm": "Save",
         "pending": "Saving..."
       },
       "download": {
-        "short": "Download",
+        "short": "Get project",
         "label": "Download Project"
       },
       "import": {
@@ -1463,7 +1463,7 @@
         "dropHint": "Drop a .fractal.json file here"
       },
       "export": {
-        "short": "Export",
+        "short": "Export media",
         "label": "Export Media",
         "title": "Export Media",
         "description": "Create an image or animation locally in your browser.",
@@ -1501,7 +1501,7 @@
       },
       "status": {
         "save": {
-          "success": "Saved to Gallery."
+          "success": "Private draft saved."
         },
         "download": {
           "success": "Project downloaded."
