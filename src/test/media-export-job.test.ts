@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { DEFAULT_FRACTAL_DOCUMENT } from '@/engine/document';
 import {
+  quickPngSettings,
   MediaExportJobController,
   createMediaExportRequest,
   getMediaExportPreviewDimensions,
@@ -21,6 +22,37 @@ const base = {
   composition: { mode: 'fit' as const, baseline: 'fit' as const, panX: 0, panY: 0, scale: 1, rotation: 0 },
   createdAt: Date.UTC(2026, 8, 25, 8, 0, 0),
 };
+
+describe('quick PNG', () => {
+  it.each([[1600, 900, 1920, 1080], [390, 520, 1080, 1440], [1, 1, 1080, 1080],
+    [1081, 1080, 1082, 1080], [1080, 8192, 1080, 8192]])(
+    'fits %i × %i without changing the scene rotation', (width, height, w, h) => {
+      const sourceViewport = { width, height };
+      const quick = quickPngSettings(sourceViewport);
+      expect(quick).toMatchObject({ ok: true, value: {
+        width: w, height: h, format: 'png', renderQuality: 'high', composition: base.composition,
+      } });
+      if (!quick.ok) return;
+      const document = structuredClone(base.document);
+      document.scene.bounds.rotation = 0.7;
+      const request = createMediaExportRequest({
+        ...base, document, sourceViewport, kind: 'image', ...quick.value,
+      });
+      if (!request.ok) throw Error(request.code);
+      expect(request.value.document.scene.bounds.rotation).toBe(0.7);
+      expect(preflightMediaExportRequest(request.value, { qualified: true }))
+        .toMatchObject({ ok: true, value: { renderSamples: 9, outputPixels: w * h } });
+    },
+  );
+
+  it.each([0, -1, Infinity, NaN])('rejects invalid dimensions (%i)', width => {
+    expect(quickPngSettings({ width, height: 1 })).toEqual({ ok: false, code: 'invalid-request' });
+  });
+
+  it('rejects extreme aspects without reducing quality', () => {
+    expect(quickPngSettings({ width: 10, height: 1 })).toEqual({ ok: false, code: 'resource-limit' });
+  });
+});
 
 describe('media export request and job core', () => {
   it('caps previews at a 720px long edge without upscaling', () => {
