@@ -14,8 +14,11 @@ import {
   INDEXABLE_PAGE_PATHS,
   buildIndexableAlternates,
   buildIndexableUrls,
+  buildSubmissionUrls,
 } from '@/lib/indexable-pages';
 import sitemap, { buildSitemapV1 } from '@/app/sitemap';
+import { PUBLISHED_FORMULA_DIRECTORY_V1 } from '@/content/published-formula-directory';
+import { loadFormulaSeoSetsV1 } from '@/content/teaching/formula-seo-policy';
 import { SITE } from '@/lib/site';
 
 /**
@@ -111,5 +114,36 @@ describe('sitemap', () => {
     expect(languages?.en).toBe(`${SITE.url}/en${page}`);
     expect(languages?.['x-default']).toBe(`${SITE.url}/en${page}`);
     expect(Object.keys(languages ?? {})).toHaveLength(7);
+  });
+});
+
+describe('reviewed submission groups', () => {
+  const directoryHash = PUBLISHED_FORMULA_DIRECTORY_V1.contentHash;
+  const teaching = new Set(loadFormulaSeoSetsV1().indexSet);
+  const candidate = PUBLISHED_FORMULA_DIRECTORY_V1.rows.find(row =>
+    !teaching.has(formulaLocaleKeyV1('en', row.formulaId)))!.formulaId;
+  const pilot = { directoryHash, omitFormulaIds: [candidate] };
+
+  it('omits exactly one language group only from submissions', () => {
+    const before = loadFormulaRecordSeoSetsV1(null);
+    const after = loadFormulaRecordSeoSetsV1(pilot);
+    expect(after.indexSet).toEqual(before.indexSet);
+    expect(after.hreflangSet).toEqual(before.hreflangSet);
+    const urls = buildSubmissionUrls(SITE.url, after);
+    expect(urls).toEqual(buildSitemapV1(after).map(entry => entry.url));
+    const submitted = new Set(urls);
+    expect(buildIndexableUrls().filter(url => !submitted.has(url))).toEqual(
+      SUPPORTED_LOCALES.map(locale => `${SITE.url}/${locale}/formulas/${candidate}`));
+    expect(loadFormulaRecordSeoSetsV1({ directoryHash, omitFormulaIds: [] })).toEqual(before);
+    expect(buildSubmissionUrls()).toEqual(buildIndexableUrls());
+  });
+
+  it('rejects unknown, stale, protected, duplicate and partial groups', () => {
+    const guide = getPublishedFormulaGuideFormulaId(PUBLISHED_TEACHING_GUIDES_V1[0]);
+    for (const omitFormulaIds of [['unknown'], [guide], [candidate, candidate], ['en:' + candidate]]) {
+      expect(() => loadFormulaRecordSeoSetsV1({ directoryHash, omitFormulaIds })).toThrow(/group/);
+    }
+    expect(() => loadFormulaRecordSeoSetsV1(pilot, new Set([candidate]))).toThrow(/protected/);
+    expect(() => loadFormulaRecordSeoSetsV1({ ...pilot, directoryHash: 'stale' })).toThrow(/baseline/);
   });
 });

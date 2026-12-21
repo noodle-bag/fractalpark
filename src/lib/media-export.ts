@@ -299,6 +299,42 @@ export function createMediaExportRequest(
   return { ok: true, value: deepFreeze({ ...snapshot, filename } as MediaExportRequest) };
 }
 
+type ImageSettings = Pick<ImageExportRequest, 'width' | 'height' | 'renderQuality'>;
+
+function withinImageBudget({ width, height, renderQuality }: ImageSettings) {
+  const pixels = width * height;
+  return Math.max(width, height) <= MEDIA_EXPORT_LIMITS.imageMaxSide
+    && pixels <= MEDIA_EXPORT_LIMITS.imageMaxPixels
+    && pixels * MEDIA_EXPORT_RENDER_SAMPLES[renderQuality] <= MEDIA_EXPORT_LIMITS.imageMaxSampleWork;
+}
+
+export function canvasViewport(canvas: HTMLCanvasElement) {
+  return { width: canvas.clientWidth || canvas.width, height: canvas.clientHeight || canvas.height };
+}
+
+export function quickPngDimensions({ width, height }: ImageExportRequest['sourceViewport']) {
+  const long = 2 * Math.round(540 * Math.max(width, height) / Math.min(width, height));
+  return { width: width >= height ? long : 1080, height: width >= height ? 1080 : long };
+}
+
+export function quickPngSettings(
+  { width, height }: ImageExportRequest['sourceViewport'],
+): MediaExportValidationResult<ImageSettings & Pick<ImageExportRequest, 'format' | 'background' | 'composition'>> {
+  if (!validPositiveInteger(width) || !validPositiveInteger(height)) {
+    return { ok: false, code: 'invalid-request' };
+  }
+  const settings = {
+    ...quickPngDimensions({ width, height }),
+    renderQuality: 'high',
+    format: 'png',
+    background: '#ffffff',
+    composition: { mode: 'fit', baseline: 'fit', scale: 1, panX: 0, panY: 0, rotation: 0 },
+  } as const;
+  return withinImageBudget(settings)
+    ? { ok: true, value: settings }
+    : { ok: false, code: 'resource-limit' };
+}
+
 export function preflightMediaExportRequest(
   request: MediaExportRequest,
   capability: MediaExportCapability,
@@ -306,12 +342,7 @@ export function preflightMediaExportRequest(
   const outputPixels = request.width * request.height;
   const renderSamples = MEDIA_EXPORT_RENDER_SAMPLES[request.renderQuality];
   if (request.kind === 'image') {
-    if (
-      request.width > MEDIA_EXPORT_LIMITS.imageMaxSide
-      || request.height > MEDIA_EXPORT_LIMITS.imageMaxSide
-      || outputPixels > MEDIA_EXPORT_LIMITS.imageMaxPixels
-      || outputPixels * renderSamples > MEDIA_EXPORT_LIMITS.imageMaxSampleWork
-    ) return { ok: false, code: 'resource-limit' };
+    if (!withinImageBudget(request)) return { ok: false, code: 'resource-limit' };
   } else {
     const baseDuration = request.range.end - request.range.start;
     const effectiveDuration = baseDuration / request.speed;

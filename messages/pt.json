@@ -1431,6 +1431,22 @@
       "animation": "Animação"
     },
     "artworkActions": {
+      "outputHint": {
+        "message": "Quer guardar a imagem? Baixe o PNG ou ajuste o tamanho na exportação.",
+        "dismiss": "Fechar dica"
+      },
+      "quick": {
+        "action": "Baixar PNG",
+        "hint": "Vista atual · lado menor de 1080 px",
+        "wait": "Aguardando a imagem",
+        "limit": "Proporção acima do limite. Ajuste o tamanho na exportação.",
+        "pending": "Gerando PNG…",
+        "canceled": "Cancelado. O download não começou.",
+        "sent": "Download enviado ao navegador.",
+        "renderError": "Falha na renderização. Tente de novo ou ajuste a exportação.",
+        "encodeError": "Falha ao codificar o PNG. Ajuste a exportação.",
+        "downloadError": "Falha no download. Tente de novo."
+      },
       "toolbar": "Ações da obra",
       "common": {
         "cancel": "Cancelar"
@@ -1446,15 +1462,15 @@
       },
       "save": {
         "short": "Salvar",
-        "label": "Salvar na Galeria",
-        "title": "Salvar Obra",
+        "label": "Salvar rascunho privado na nuvem",
+        "title": "Salvar rascunho privado na nuvem",
         "name": "Nome",
         "placeholder": "Digite um nome…",
         "confirm": "Salvar",
         "pending": "Salvando…"
       },
       "download": {
-        "short": "Baixar",
+        "short": "Projeto",
         "label": "Baixar Projeto"
       },
       "import": {
@@ -1492,7 +1508,7 @@
       },
       "status": {
         "save": {
-          "success": "Salvo na Galeria."
+          "success": "Rascunho privado salvo."
         },
         "download": {
           "success": "Projeto baixado."
@@ -1950,11 +1966,12 @@
       "glslErrorUnmapped": "Erro de compilação GLSL (local não pôde ser mapeado)"
     },
     "landing": {
+      "requirements": "Ative JavaScript e WebGL para explorar de forma interativa. Você ainda pode ler os guias de fórmulas.",
       "heading": "FractalPark: gerador de fractais open-source no seu navegador",
       "whatIsHeading": "O que é o FractalPark?",
       "whatIsAnswer": "FractalPark é uma plataforma gratuita e open-source (MIT) de conhecimento e criação de fractais que renderiza inteiramente no seu navegador com WebGL: {formulaCount} definições padrão publicadas em {formulaFamilyCount} famílias estruturais, das quais {classicFormulaCount} também pertencem à coleção Classic; código-fonte FRM-like v1 publicado; um fluxo de trabalho do Editor FRM compatível com Classic; e exportação de PNG em alta resolução. Criar não exige conta; salvar obras e fórmulas usa login por e-mail e uma biblioteca privada na nuvem.",
       "capabilitiesHeading": "Principais recursos",
-      "capabilitiesIntro": "{formulaCount} definições padrão publicadas em {formulaFamilyCount} famílias estruturais · destas, {classicFormulaCount} também pertencem à coleção Classic · {formulaGuideCount} Guias de Fórmulas aprofundados · {transformCount} transformações · {coloringModeCount} modos de coloração · URLs compartilháveis · exportação de PNG de até {maxExportScale}×",
+      "capabilitiesIntro": "{formulaCount} definições padrão publicadas em {formulaFamilyCount} famílias estruturais · destas, {classicFormulaCount} também pertencem à coleção Classic · {formulaGuideCount} Guias de Fórmulas aprofundados · {transformCount} transformações · {coloringModeCount} modos de coloração · URLs compartilháveis · imagens PNG e JPEG e, em dispositivos compatíveis, animações MP4 e WebM",
       "linksHeading": "Continue explorando",
       "links": {
         "formulas": "Atlas de Fórmulas — todas as fórmulas com matemática, história e exemplos ao vivo",
@@ -2055,7 +2072,7 @@
     },
     "gallery": {
       "title": "Minha Galeria | Coleção Pessoal de Fractais - FractalPark",
-      "description": "Sua galeria pessoal de arte fractal. Salve, organize e compartilhe suas criações fractais favoritas."
+      "description": "Explore fractais em destaque e publicações da comunidade. Entre para gerenciar suas obras privadas."
     },
     "about": {
       "title": "Sobre | Gerador de Fractais Open Source no Navegador - FractalPark",
@@ -2107,6 +2124,8 @@
     "next": "Próximo preset"
   },
   "publicProject": {
+    "mediaDescription": "FractalPark é um gerador de fractais open-source, licenciado sob MIT e baseado em navegador, que usa WebGL para renderização em tempo real na GPU. Ele inclui {formulaCount} definições padrão publicadas em {formulaFamilyCount} famílias estruturais, das quais {classicFormulaCount} também pertencem à coleção Classic; {formulaGuideCount} Guias de Fórmulas; código-fonte FRM-like v1 publicado; um Editor FRM distinto compatível com Classic com transpilação de AST para GLSL; {transformCount} plugins de transformação UV; {coloringModeCount} modos de coloração; URLs compartilháveis; uma biblioteca na nuvem com login por e-mail para obras e fórmulas; publicação na comunidade; e exportação de imagens PNG e JPEG e, em dispositivos compatíveis, animações MP4 e WebM. Construído com Next.js, React e TypeScript.",
+    "overview": "Plataforma open-source de conhecimento e criação de fractais no seu navegador, com fórmulas em primeiro lugar: 534 definições padrão publicadas em 7 famílias estruturais, das quais 94 também pertencem à coleção Classic; renderização WebGL em tempo real; código-fonte FRM-like v1 publicado; um Editor FRM compatível com Classic; e exportação de imagens PNG e JPEG e, em dispositivos compatíveis, animações MP4 e WebM.",
     "tagline": "FractalPark é uma plataforma open-source de conhecimento e criação de fractais, com fórmulas em primeiro lugar e código-fonte de fórmulas publicado que você pode ler e executar, além de um editor de fórmulas distinto compatível com Classic.",
     "definition": "FractalPark é um aplicativo WebGL gratuito e open-source (MIT) para explorar, aprender e criar arte fractal. Ele oferece {formulaCount} definições padrão publicadas em {formulaFamilyCount} famílias estruturais, das quais {classicFormulaCount} também pertencem à coleção Classic; {formulaGuideCount} Guias de Fórmulas aprofundados; código-fonte FRM-like v1 publicado; um Editor FRM independente compatível com Classic; e uma Galeria da comunidade. A renderização é executada no seu navegador; salvar obras e fórmulas usa login por e-mail e uma biblioteca privada na nuvem.",
     "aiDescription": "FractalPark é um gerador de fractais open-source, licenciado sob MIT e baseado em navegador, que usa WebGL para renderização em tempo real na GPU. Ele inclui {formulaCount} definições padrão publicadas em {formulaFamilyCount} famílias estruturais, das quais {classicFormulaCount} também pertencem à coleção Classic; {formulaGuideCount} Guias de Fórmulas; código-fonte FRM-like v1 publicado; um Editor FRM distinto compatível com Classic com transpilação de AST para GLSL; {transformCount} plugins de transformação UV; {coloringModeCount} modos de coloração; URLs compartilháveis; uma biblioteca na nuvem com login por e-mail para obras e fórmulas; publicação na comunidade; e exportação de PNG em alta resolução de até {maxExportScale}x. Construído com Next.js, React e TypeScript.",
@@ -2126,7 +2145,7 @@
       },
       "saveExport": {
         "title": "Salve e compartilhe",
-        "summary": "Salve obras e fórmulas personalizadas na sua nuvem privada com login por e-mail e acesse-as em qualquer dispositivo, publique peças na galeria da comunidade ou crie anonimamente e exporte imagens PNG em alta resolução de até 4× com anti-aliasing SSAA."
+        "summary": "Entre com seu e-mail para salvar obras e fórmulas personalizadas em particular. Publicar é opcional. Sem conta, exporte imagens PNG ou JPEG e, em dispositivos compatíveis, animações MP4 ou WebM."
       }
     },
     "boundariesHeading": "Limites atuais e direções futuras",

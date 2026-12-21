@@ -1431,6 +1431,22 @@
       "animation": "애니메이션"
     },
     "artworkActions": {
+      "outputHint": {
+        "message": "이미지를 보관하려면 PNG를 다운로드하거나 내보내기에서 크기를 조정하세요.",
+        "dismiss": "도움말 닫기"
+      },
+      "quick": {
+        "action": "PNG 다운로드",
+        "hint": "현재 화면 · 짧은 변 1080픽셀",
+        "wait": "화면 대기 중",
+        "limit": "화면 비율이 한도를 넘습니다. 내보내기 크기를 조정하세요.",
+        "pending": "PNG 생성 중…",
+        "canceled": "취소되어 다운로드하지 않았습니다.",
+        "sent": "브라우저에 다운로드를 요청했습니다.",
+        "renderError": "렌더링 실패. 다시 시도하거나 설정을 조정하세요.",
+        "encodeError": "PNG 인코딩 실패. 내보내기 설정을 조정하세요.",
+        "downloadError": "다운로드 실패. 다시 시도하세요."
+      },
       "toolbar": "작품 작업",
       "common": {
         "cancel": "취소"
@@ -1445,16 +1461,16 @@
         "session-expired": "세션이 만료됐어요. 계속 저장하려면 다시 로그인하세요."
       },
       "save": {
-        "short": "저장",
-        "label": "갤러리에 저장",
-        "title": "작품 저장",
+        "short": "임시 저장",
+        "label": "클라우드에 비공개로 임시 저장",
+        "title": "클라우드에 비공개로 임시 저장",
         "name": "이름",
         "placeholder": "이름을 입력하세요...",
         "confirm": "저장",
         "pending": "저장 중..."
       },
       "download": {
-        "short": "다운로드",
+        "short": "프로젝트 저장",
         "label": "프로젝트 다운로드"
       },
       "import": {
@@ -1492,7 +1508,7 @@
       },
       "status": {
         "save": {
-          "success": "갤러리에 저장했어요."
+          "success": "비공개로 저장했어요."
         },
         "download": {
           "success": "프로젝트를 다운로드했어요."
@@ -1950,11 +1966,12 @@
       "glslErrorUnmapped": "GLSL 컴파일 오류 (위치를 매핑할 수 없음)"
     },
     "landing": {
+      "requirements": "직접 탐색하려면 JavaScript와 WebGL을 켜세요. 수식 가이드는 그대로 읽을 수 있어요.",
       "heading": "FractalPark: 브라우저에서 만나는 오픈소스 프랙탈 생성기",
       "whatIsHeading": "FractalPark이란 무엇인가요?",
       "whatIsAnswer": "FractalPark은 WebGL로 브라우저에서 전부 렌더링되는 무료 오픈소스(MIT) 프랙탈 지식·창작 플랫폼이에요. {formulaFamilyCount}개 구조 패밀리에 걸친 공개 Standard Definition {formulaCount}개(이 중 {classicFormulaCount}개는 Classic 컬렉션에도 속함), 공개된 FRM-like v1 소스, Classic-compatible FRM Editor 워크플로, 고해상도 PNG 내보내기를 제공해요. 제작에는 계정이 필요 없고, 작품과 수식 저장에는 이메일 로그인과 비공개 클라우드 라이브러리를 사용해요.",
       "capabilitiesHeading": "핵심 기능",
-      "capabilitiesIntro": "{formulaFamilyCount}개 구조 패밀리에 걸친 공개 Standard Definition {formulaCount}개 · 이 중 Classic 컬렉션에도 속하는 정의 {classicFormulaCount}개 · 심층 Formula Guide {formulaGuideCount}개 · 변환 {transformCount}개 · 컬러링 모드 {coloringModeCount}개 · 공유 가능한 URL · 최대 {maxExportScale}× PNG 내보내기",
+      "capabilitiesIntro": "{formulaFamilyCount}개 구조 패밀리에 걸친 공개 Standard Definition {formulaCount}개 · 이 중 Classic 컬렉션에도 속하는 정의 {classicFormulaCount}개 · 심층 Formula Guide {formulaGuideCount}개 · 변환 {transformCount}개 · 컬러링 모드 {coloringModeCount}개 · 공유 가능한 URL · PNG 및 JPEG 이미지와 지원 기기에서 MP4 및 WebM 애니메이션 내보내기",
       "linksHeading": "계속 탐색하기",
       "links": {
         "formulas": "Formula Atlas — 모든 수식의 수학, 역사, 라이브 예제",
@@ -2055,7 +2072,7 @@
     },
     "gallery": {
       "title": "내 갤러리 | 나만의 프랙탈 컬렉션 - FractalPark",
-      "description": "나만의 프랙탈 아트 갤러리. 좋아하는 프랙탈 작품을 저장하고 정리하고 공유하세요."
+      "description": "추천 프랙탈과 커뮤니티에 공개된 작품을 둘러보세요. 로그인하면 비공개 작품을 관리할 수 있어요."
     },
     "about": {
       "title": "소개 | 오픈소스 브라우저 프랙탈 생성기 - FractalPark",
@@ -2107,6 +2124,8 @@
     "next": "다음 프리셋"
   },
   "publicProject": {
+    "mediaDescription": "FractalPark은 실시간 GPU 렌더링에 WebGL을 사용하는 오픈소스 MIT 라이선스 브라우저 프랙탈 생성기예요. {formulaFamilyCount}개 구조 패밀리에 걸친 공개 Standard Definition {formulaCount}개(이 중 {classicFormulaCount}개는 Classic 컬렉션에도 속함), Formula Guide {formulaGuideCount}개, 공개된 FRM-like v1 소스, AST-to-GLSL 트랜스파일을 갖춘 구별되는 Classic-compatible FRM Editor, UV 변환 플러그인 {transformCount}개, 색칠 모드 {coloringModeCount}개, 공유 가능한 URL, 작품과 수식용 이메일 로그인 클라우드 라이브러리, 커뮤니티 게시, PNG 및 JPEG 이미지와 지원 기기에서 MP4 및 WebM 애니메이션 내보내기를 제공해요. Next.js, React, TypeScript로 제작되었어요.",
+    "overview": "브라우저에서 실행되는 오픈소스·수식 중심 프랙탈 지식·창작 플랫폼: 7개 구조 패밀리에 걸친 공개 Standard Definition 534개(이 중 94개는 Classic 컬렉션에도 속함), 실시간 WebGL 렌더링, 공개된 FRM-like v1 소스, Classic-compatible FRM Editor, PNG 및 JPEG 이미지와 지원 기기에서 MP4 및 WebM 애니메이션 내보내기.",
     "tagline": "FractalPark은 읽고 실행할 수 있는 공개 수식 소스와 구별되는 Classic-compatible 수식 Editor를 갖춘 오픈소스 수식 중심 프랙탈 지식·창작 플랫폼이에요.",
     "definition": "FractalPark은 프랙탈 아트를 탐색, 학습, 창작하는 무료 오픈소스(MIT) WebGL 애플리케이션이에요. {formulaFamilyCount}개 구조 패밀리에 걸친 공개 Standard Definition {formulaCount}개(이 중 {classicFormulaCount}개는 Classic 컬렉션에도 속함), 심층 Formula Guide {formulaGuideCount}개, 공개된 FRM-like v1 소스, Classic-compatible 독립형 FRM Editor, 커뮤니티 Gallery를 제공해요. 렌더링은 브라우저에서 실행되고 작품과 수식 저장에는 이메일 로그인과 비공개 클라우드 라이브러리를 사용해요.",
     "aiDescription": "FractalPark은 실시간 GPU 렌더링에 WebGL을 사용하는 오픈소스 MIT 라이선스 브라우저 프랙탈 생성기예요. {formulaFamilyCount}개 구조 패밀리에 걸친 공개 Standard Definition {formulaCount}개(이 중 {classicFormulaCount}개는 Classic 컬렉션에도 속함), Formula Guide {formulaGuideCount}개, 공개된 FRM-like v1 소스, AST-to-GLSL 트랜스파일을 갖춘 구별되는 Classic-compatible FRM Editor, UV 변환 플러그인 {transformCount}개, 색칠 모드 {coloringModeCount}개, 공유 가능한 URL, 작품과 수식용 이메일 로그인 클라우드 라이브러리, 커뮤니티 게시, 최대 {maxExportScale}x 고해상도 PNG 내보내기를 제공해요. Next.js, React, TypeScript로 제작되었어요.",
@@ -2126,7 +2145,7 @@
       },
       "saveExport": {
         "title": "저장하고 공유",
-        "summary": "이메일 로그인으로 작품과 커스텀 수식을 개인 클라우드에 저장하고 어떤 기기에서든 이어서 보세요. 커뮤니티 갤러리에 게시하거나, 익명으로 제작한 뒤 SSAA 안티앨리어싱으로 최대 4배 해상도의 고해상도 PNG 이미지를 내보낼 수도 있어요."
+        "summary": "이메일로 로그인하면 작품과 사용자 수식을 비공개로 저장하고 원할 때만 게시할 수 있어요. 로그인 없이 PNG 또는 JPEG 이미지를 내보낼 수 있고, 지원되는 기기에서는 MP4 또는 WebM 애니메이션도 내보낼 수 있어요."
       }
     },
     "boundariesHeading": "현재 한계와 향후 방향",

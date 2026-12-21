@@ -124,7 +124,7 @@ test(`Lucky keeps old pixels through loading, resize and supersession at ${width
   )).toBe(true);
   await expect(canvas).toHaveAttribute('data-render-status', 'ready');
   const artworkDisclosure = page.locator('.explore-artwork-disclosure > summary');
-  const saveButton = page.getByRole('button', { name: 'Save to Gallery', exact: true });
+  const saveButton = page.getByRole('button', { name: 'Save private cloud draft', exact: true });
   if (!(await saveButton.isVisible()) && await artworkDisclosure.isVisible()) {
     await artworkDisclosure.click();
   }
@@ -139,7 +139,8 @@ test(`Lucky keeps old pixels through loading, resize and supersession at ${width
   await expect(canvas).toHaveAttribute('data-render-status', 'pending');
   expect(await pixels(page)).toBe(before);
   await expect(saveButton).toBeDisabled();
-  await expect(page.getByRole('button', { name: 'Export PNG', exact: true })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Export Media', exact: true })).toBeDisabled();
+  await expect(page.getByTestId('quick-png').getByRole('button')).toBeDisabled();
   await page.setViewportSize({ width: width === 390 ? 360 : 1100, height: 800 });
   expect(await pixels(page)).toBe(before);
   await page.screenshot({ path: testInfo.outputPath('retained-frame.png') });
@@ -165,7 +166,8 @@ test(`Lucky keeps old pixels through loading, resize and supersession at ${width
   await expect(canvas).toHaveAttribute('data-rendered-formula-id', target!);
   expect(await page.evaluate(() => window.lastGoodFrameProbe.painted)).toEqual([target]);
   await expect(saveButton).toBeEnabled();
-  await expect(page.getByRole('button', { name: 'Export PNG', exact: true })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Export Media', exact: true })).toBeEnabled();
+  await expect(page.getByTestId('quick-png').getByRole('button')).toBeEnabled();
 });
 }
 
@@ -228,11 +230,11 @@ test('failed replacement retains the old frame and a later selection recovers', 
   await expect(page.getByRole('main').getByTestId('fractal-canvas')).toHaveAttribute('data-render-status', 'error');
   expect(await pixels(page)).toBe(before);
   await expect(page.getByRole('alert').filter({ hasText: /formula/i })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Save to Gallery', exact: true })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Save private cloud draft', exact: true })).toBeDisabled();
   await page.evaluate(() => { Math.random = () => 0.25; });
   await page.getByRole('button', { name: /feeling lucky/i }).click();
   await expect(page.getByRole('main').getByTestId('fractal-canvas')).toHaveAttribute('data-render-status', 'ready', { timeout: 60000 });
   const target = await page.getByTestId('explore-root').getAttribute('data-formula-id');
   await expect(page.getByRole('main').getByTestId('fractal-canvas')).toHaveAttribute('data-rendered-formula-id', target!);
-  await expect(page.getByRole('button', { name: 'Save to Gallery', exact: true })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Save private cloud draft', exact: true })).toBeEnabled();
 });

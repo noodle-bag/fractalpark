@@ -205,7 +205,7 @@ export function buildSoftwareApplicationJsonLd(
       `${facts.transformCount} UV transform plugins`,
       'A distinct Editor for the tested Classic-compatible FRM subset, with a Guide',
       `${facts.formulaGuideCount} in-depth Formula Guides`,
-      `High-resolution PNG export up to ${facts.maxExportScale}× with SSAA anti-aliasing`,
+      'PNG and JPEG image export, plus MP4 and WebM animations on supported devices',
       'Shareable URLs that encode the exact view and parameters',
       'Create without an account; save artworks and custom formulas to a private cloud library with email sign-in',
       'Interface available in seven languages (English, Simplified Chinese, Portuguese, Korean, Russian, Spanish, French)',

@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState, type Ref } from 'react';
+import { QuickPng, observeExportEntry } from './QuickPng';
+import { trackWorkspaceOpen } from '@/lib/export-analytics';
 import { createPortal } from 'react-dom';
 import { useTranslations } from 'next-intl';
 import {
@@ -10,6 +12,7 @@ import {
   RotateCcw,
   Save,
   Upload,
+  X,
 } from 'lucide-react';
 
 import {
@@ -49,6 +52,7 @@ import {
 
 interface ArtworkActionsProps {
   /** Move only toolbar presentation; canvas dropzone and dialog state stay here. */
+  outputHint?: { visible: boolean; dismiss: () => void; remember: () => void };
   toolbarTarget?: HTMLElement | null;
   frameReady?: boolean;
   status: ArtworkActionStatus;
@@ -60,7 +64,9 @@ interface ArtworkActionsProps {
   onDownload: () => Promise<boolean>;
   onImport: (file: File) => Promise<boolean>;
   onPreview?: (submission: ImageExportWorkspaceSubmission, signal: AbortSignal) => Promise<Blob>;
-  onExport: (submission: ImageExportWorkspaceSubmission) => Promise<boolean>;
+  getCanvas?: () => HTMLCanvasElement | null;
+  onCancelImage?: () => void;
+  onExport: (submission: ImageExportWorkspaceSubmission, entry?: 'quick_png' | 'workspace') => Promise<boolean>;
   onExportAnimation?: (
     submission: AnimationExportWorkspaceSubmission,
     signal: AbortSignal,
@@ -91,6 +97,7 @@ const ACTION_ICONS = {
 
 export function ArtworkActions({
   toolbarTarget,
+  outputHint,
   frameReady = true,
   status,
   cloudPhase = 'idle',
@@ -100,6 +107,8 @@ export function ArtworkActions({
   onDownload,
   onImport,
   onPreview,
+  getCanvas,
+  onCancelImage,
   onExport,
   onExportAnimation,
   onProbeAnimation,
@@ -122,6 +131,28 @@ export function ArtworkActions({
   const [dragging, setDragging] = useState(false);
   const actionGridRef = useRef<HTMLDivElement>(null);
   const [wrappedActions, setWrappedActions] = useState(false);
+  useEffect(() => {
+    const button = exportButtonRef.current;
+    if (toolbarTarget && button) return observeExportEntry(button, 'workspace');
+  }, [toolbarTarget]);
+
+  const hintRef = useRef<HTMLDivElement>(null);
+  const showHint = outputHint?.visible && toolbarTarget && frameReady && !saveOpen && !exportOpen
+    && cloudPhase !== 'conflict' && status.phase === 'idle';
+  const remember = outputHint?.remember;
+  useEffect(() => {
+    if (!showHint || !hintRef.current || !remember) return;
+    if (typeof IntersectionObserver === 'undefined') return remember();
+    const observer = new IntersectionObserver(([item]) => {
+      if (item.isIntersecting) {
+        remember();
+        observer.disconnect();
+      }
+    });
+    observer.observe(hintRef.current);
+    return () => observer.disconnect();
+  }, [remember, showHint]);
+
   const pending = status.phase === 'pending';
 
   useEffect(() => {
@@ -224,6 +255,8 @@ export function ArtworkActions({
             disabled={!frameReady}
             status={status}
             onClick={() => {
+              outputHint?.dismiss();
+              trackWorkspaceOpen();
               setExportOpen(true);
               onClearStatus();
             }}
@@ -262,7 +295,25 @@ export function ArtworkActions({
             </AlertDialogContent>
           </AlertDialog>
         </div>
-        {statusText && (
+        {toolbarTarget && getCanvas && onCancelImage && (
+          <QuickPng
+            getCanvas={getCanvas}
+            ready={frameReady && !exportOpen && !saveOpen && !conflictBusy}
+            status={status}
+            onExport={onExport}
+            onCancel={onCancelImage}
+          />
+        )}
+        {showHint && (
+          <div ref={hintRef} className="mt-1 flex items-center gap-2 text-xs text-muted-foreground" data-testid="output-hint">
+            <p>{t('outputHint.message')}</p>
+            <Button type="button" variant="ghost" size="icon" className="size-11 shrink-0"
+              aria-label={t('outputHint.dismiss')} onClick={outputHint?.dismiss}>
+              <X aria-hidden />
+            </Button>
+          </div>
+        )}
+        {((!status.quick && statusText) || cloudPhase === 'conflict') && (
           <div
             className={`ml-auto mt-2 w-fit max-w-sm rounded-md border px-3 py-2 text-xs shadow-lg backdrop-blur-md ${
               status.phase === 'error'
@@ -272,7 +323,7 @@ export function ArtworkActions({
             role="status"
             aria-live="polite"
           >
-            {statusText}
+            {cloudPhase === 'conflict' ? t('cloud.conflict') : statusText}
             {cloudText && (
               <span className="mt-1 block border-t border-white/10 pt-1 opacity-90">
                 {cloudText}
@@ -283,7 +334,7 @@ export function ArtworkActions({
                 <button
                   type="button"
                   onClick={onConflictReload}
-                  disabled={conflictBusy}
+                  disabled={pending || conflictBusy}
                   className="rounded border border-white/25 px-2 py-1 text-[11px] hover:bg-white/10 disabled:opacity-50"
                 >
                   {t('conflict.reload')}
@@ -291,7 +342,7 @@ export function ArtworkActions({
                 <button
                   type="button"
                   onClick={onConflictSaveAsNew}
-                  disabled={conflictBusy || !frameReady}
+                  disabled={pending || conflictBusy || !frameReady}
                   className="rounded border border-white/25 px-2 py-1 text-[11px] hover:bg-white/10 disabled:opacity-50"
                 >
                   {t('conflict.saveAsNew')}
@@ -425,7 +476,7 @@ function ActionButton({
         ? <LoaderCircle className="size-4 animate-spin" />
         : <Icon className="size-4" />
       }
-      {compact && <span className="whitespace-nowrap">{shortLabel}</span>}
+      {compact && <span className="max-w-full break-words text-center [overflow-wrap:anywhere]">{shortLabel}</span>}
     </Button>
   );
 }

@@ -14,7 +14,7 @@ import {
 import { routing } from '@/i18n/routing';
 import { SITE } from '@/lib/site';
 
-/** Canonical sitemap: static product pages plus exact formula indexSet. */
+/** Canonical sitemap: static product pages plus reviewed formula sitemapSet. */
 export function buildSitemapV1(
   formulaSets: FormulaRecordSeoSetsV1 = loadFormulaRecordSeoSetsV1(),
 ): MetadataRoute.Sitemap {

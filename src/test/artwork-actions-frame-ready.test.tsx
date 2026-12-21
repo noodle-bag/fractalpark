@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
+import { QuickPng } from '@/components/fractal/QuickPng';
 import { ArtworkActions } from '@/components/fractal/ArtworkActions';
 
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
@@ -54,4 +55,30 @@ it('portals only the toolbar and retains the save draft when frame qualification
   expect(props.onSave).not.toHaveBeenCalled();
   unmount();
   target.remove();
+});
+
+it('requires a matching displayed size and refuses an oversized quick PNG', () => {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1600;
+  canvas.height = 900;
+  const props = {
+    getCanvas: () => canvas, status: { phase: 'idle' as const }, onCancel: vi.fn(), onExport: vi.fn(),
+  };
+  const { rerender } = render(<QuickPng {...props} ready={false} />);
+  const button = screen.getByRole('button', { name: 'quick.action' });
+  expect(button).toBeDisabled();
+  rerender(<QuickPng {...props} ready />);
+  expect(screen.getByText('1920 × 1080')).toBeVisible();
+  canvas.width = 900;
+  fireEvent.click(button);
+  expect(props.onExport).not.toHaveBeenCalled();
+  expect(screen.getByText('1080 × 1080')).toBeVisible();
+  fireEvent.click(button);
+  expect(props.onExport).toHaveBeenCalledWith(expect.objectContaining({ width: 1080 }), 'quick_png');
+  canvas.width = 9000;
+  fireEvent.click(button);
+  expect(button).toBeDisabled();
+  expect(screen.getByText('quick.limit')).toBeVisible();
+  expect(screen.getByText('10800 × 1080')).toBeVisible();
+  expect(props.onExport).toHaveBeenCalledOnce();
 });

@@ -16,6 +16,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { documentToExploreHref } from '@/lib/url-params';
 import { trackEvent } from '@/components/analytics/PageViewTracker';
 import { useExploreDocumentState } from '@/hooks/useExploreDocumentState';
+import { useOutputHint } from '@/hooks/useOutputHint';
 import { useArtworkActions } from '@/hooks/useArtworkActions';
 import { useCloudDraftSession } from '@/hooks/useCloudDraftSession';
 import { useCloudFormulaLibrary } from '@/hooks/useCloudFormulaLibrary';
@@ -79,6 +80,7 @@ import { resolveRecoveredPublishedRenderingPluginV1 } from '@/engine/formulas/v1
 import {
   analyticsValuesEqual,
   CreatorAnalyticsSession,
+  trackFormulaSelection,
   resolveCreatorRemixSource,
   type CreatorChangeAttribution,
   type CreatorChangeType,
@@ -855,7 +857,9 @@ function ExploreClient({ posterImage }: { posterImage?: string }) {
       ? canvas : null;
   }, [formula, formulaResolution, handoffError, handoffTargetId, publishedActionPendingCount]);
 
+  const outputHint = useOutputHint();
   const artworkActions = useArtworkActions({
+    onOutput: outputHint.dismiss,
     document,
     effectiveIterations,
     getCanvas,
@@ -863,6 +867,8 @@ function ExploreClient({ posterImage }: { posterImage?: string }) {
     cloudDraft,
     onDraftCreated: (created) => pinDraftParam(created.id),
   });
+
+  const offerOutputHint = outputHint.offer;
 
   const handleJuliaModeChange = useCallback((julia: boolean) => {
     if (julia && !canEditJulia) return;
@@ -939,7 +945,7 @@ function ExploreClient({ posterImage }: { posterImage?: string }) {
     attribution: CreatorChangeAttribution | null,
     remixSource: CreatorRemixSource | null,
   ) => {
-    creatorAnalyticsRef.current!.renderComplete(attribution);
+    if (creatorAnalyticsRef.current!.renderComplete(attribution)) offerOutputHint();
     if (remixSource) {
       creatorAnalyticsRef.current!.completeRenderedRemix(remixSource);
       setPendingRemixCompletion((current) => (
@@ -952,7 +958,7 @@ function ExploreClient({ posterImage }: { posterImage?: string }) {
     setRenderAttribution((current) =>
       current?.changeId === attribution.changeId ? null : current
     );
-  }, []);
+  }, [offerOutputHint]);
 
   const handleUserBoundsChange = useCallback((nextBounds: typeof bounds) => {
     if (analyticsValuesEqual(nextBounds, bounds)) return;
@@ -968,7 +974,7 @@ function ExploreClient({ posterImage }: { posterImage?: string }) {
     clearHandoffFailure();
     markCreatorChange('formula');
     selectBuiltInFormula(newFormula);
-    trackEvent('change_formula', { formula: newFormula });
+    trackFormulaSelection('builtin-picker', newFormula);
   }, [
     cancelPublishedFormulaActions,
     clearHandoffFailure,
@@ -1049,10 +1055,7 @@ function ExploreClient({ posterImage }: { posterImage?: string }) {
           setEntryDefaultReady(true);
           clearPublishedFormulaSelectionUndo();
         } else {
-          trackEvent('change_formula', {
-            formula: formulaId,
-            source: options.source,
-          });
+          trackFormulaSelection(options.source, formulaId);
         }
       },
       beforeApply,
@@ -1197,7 +1200,7 @@ function ExploreClient({ posterImage }: { posterImage?: string }) {
     clearHandoffFailure();
     markCreatorChange('formula');
     undoPublishedFormulaSelection();
-    trackEvent('undo_formula_change', { source: 'published-library' });
+    trackFormulaSelection('published-library', null);
   }, [
     cancelPublishedFormulaActions,
     canUndoPublishedFormulaSelection,
@@ -1601,7 +1604,10 @@ function ExploreClient({ posterImage }: { posterImage?: string }) {
           </div>
         )}
         <ArtworkActions
+          outputHint={outputHint}
           toolbarTarget={artworkToolbarTarget}
+          getCanvas={getCanvas}
+          onCancelImage={artworkActions.cancelImage}
           frameReady={isFormulaReady && publishedActionPendingCount === 0 && !isPreviewPlaying && isFrameReady}
           status={artworkActions.status}
           cloudPhase={artworkActions.cloudPhase}
@@ -1611,7 +1617,7 @@ function ExploreClient({ posterImage }: { posterImage?: string }) {
           onDownload={artworkActions.download}
           onImport={artworkActions.importFile}
           onPreview={artworkActions.previewImage}
-          onExport={async submission => getCanvas() ? artworkActions.exportImage(submission) : false}
+          onExport={artworkActions.exportImage}
           onExportAnimation={artworkActions.exportAnimation}
           onProbeAnimation={artworkActions.probeAnimation}
           animationAvailable={keyframes.length >= 2}

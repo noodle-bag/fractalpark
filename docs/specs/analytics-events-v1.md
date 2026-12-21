@@ -36,6 +36,36 @@ and deduplication. Analytics never owns product state or provenance.
 - Analytics uses GA's pseudonymous browser/device identity only. FractalPark
   never sets GA `user_id` and never joins analytics to a cloud account.
 
+## GA4 property configuration
+
+Use Node 22 with `GA4_PROPERTY_ID` and a short-lived `GA4_ACCESS_TOKEN`.
+Keep both outside the repository. The Admin and Data APIs must be enabled.
+The read-only audit lists missing event-scoped dimensions, missing outcome
+markers and engagement markers to retire. Review the output before applying.
+
+```bash
+node --import tsx scripts/configure-ga4.ts
+node --import tsx scripts/configure-ga4.ts --apply
+```
+
+Applying requires the Analytics edit scope and property Editor rights. The
+command checks the production web stream and reporting time zone, keeps
+unrelated definitions, and stops on an advertising link or unexpected value
+settings before unmarking engagement events. It confirms additions first.
+Unmarking changes future key event reporting. Raw events remain available.
+On interruption, audit again and use the remaining diff. For rollback, use
+the saved pre-change list to restore the previous once-per-event markers.
+Review new dimensions before archiving, since past data cannot be backfilled.
+
+The event dimension list in `scripts/configure-ga4.ts` covers traffic,
+export, creation, content and recovery. Keep route locale separate from
+browser language. Monitor public source IDs for high cardinality. Do not
+register local IDs, free text, change sequence numbers or arbitrary sizes.
+Count creator completions, editable projects, Remix completions, cloud
+saves, publications, exports and custom formula saves as key events.
+Use event counts for visits, scrolls, first frames and control changes.
+A key event count can include multiple actions by the same creator.
+
 ## Page Views
 
 `page_view` is sent by `PageViewTracker` only when the pathname changes.
@@ -54,12 +84,15 @@ automatic page views remain disabled.
 
 ### `view_formula`
 
-Sent once after hydration of a canonical formula guide page.
+Sent once after hydration of a canonical formula guide page. Both page and
+guide views can wait for the GA command queue to initialize. They discard
+pending views on navigation or unmount. Regular records without a guide
+do not emit this event.
 
 | Property | Type | Required |
 |---|---|---|
 | `formula_id` | catalog formula ID | yes |
-| `locale` | `en` or `zh` | yes |
+| `locale` | supported route locale | yes |
 
 The event is not sent for Atlas directory entries that link directly to
 Explore.
@@ -70,7 +103,7 @@ Sent once after hydration of the canonical FRM Guide page.
 
 | Property | Type | Required |
 |---|---|---|
-| `locale` | `en` or `zh` | yes |
+| `locale` | supported route locale | yes |
 
 ### `view_artwork`
 
@@ -80,7 +113,7 @@ Sent once after hydration of a canonical published artwork page.
 |---|---|---|
 | `preset_id` | published preset ID | exactly one source ID |
 | `publication_id` | public community publication ID | exactly one source ID |
-| `locale` | `en` or `zh` | yes |
+| `locale` | supported route locale | yes |
 
 Redirect routes do not emit the event. The canonical destination emits it
 once.
@@ -108,18 +141,20 @@ Sent when a contextual entry opens the standalone Formula Editor.
 |---|---|---|
 | `source_page` | `atlas`, `frm_guide`, `formula`, or `explore` | yes |
 | `example_id` | shared example registry ID | no |
-| `locale` | `en` or `zh` | yes |
+| `locale` | supported route locale | yes |
 
 `example_id` is present only when the destination uses an allowlisted
 `?example=` value.
 
 ### `copy_page_link`
 
-Sent after the artwork page URL has been successfully copied.
+Sent after the artwork page URL has been successfully copied. A community
+page sends its public `publication_id` instead of a preset ID.
 
 | Property | Type | Required |
 |---|---|---|
-| `preset_id` | published preset ID | yes |
+| `preset_id` | published preset ID | exactly one source ID |
+| `publication_id` | public community publication ID | exactly one source ID |
 
 A failed clipboard action does not emit the success event.
 
@@ -242,8 +277,8 @@ filters that dimension to `external`; the GA4 internal-data filter remains a
 second guard. Do not activate a permanent exclusion filter before testing it
 in GA4's testing state.
 
-The production GA bootstrap sets both traffic properties globally, and the
-shared event helper also attaches them explicitly to every custom event. This
+The GA bootstrap sets both traffic properties before configuration. The
+shared event helper attaches both and the supported route locale to each application event. This
 keeps save, export, project download, copy-link, publish, Remix, and WAC events
 on the same exclusion contract.
 
@@ -262,6 +297,13 @@ explicit full week can be supplied with `-- --start=2026-08-31
 --end=2026-09-06`. It rejects partial weeks and a property with a different
 time zone, then queries `totalUsers` by `isoYearIsoWeek` for
 `creator_loop_complete`, production hostnames, and external traffic only.
+The CLI checks property metadata for the event-scoped `traffic_class`
+dimension before querying. Missing registration or an unfinished week fails
+the command. Empty results use `status: no_rows` and must not be interpreted
+as zero creators. Before filtering, the query counts creator events by class. An unknown or
+unset value yields `incomplete_traffic_class` and suppresses the external
+total. Registration does not backfill earlier events. Use the first
+complete week after validated classification for the external baseline.
 
 Before accepting the first weekly result, verify in GA4 DebugView or Realtime
 that initial render emits no loop completion, a supported change followed by
@@ -286,11 +328,17 @@ unchanged unless a lifecycle note explicitly removes the associated UI.
 | Event | Current trigger | Properties | Lifecycle |
 |---|---|---|---|
 | `first_render_complete` | First worker frame successfully drawn to the visible Explore canvas | `page: 'explore'`, traffic properties | active; lifecycle corrected in v0.4.20 |
-| `change_formula` | Select a built-in formula in Explore | `formula` | active |
+| `change_formula` | Select a built-in formula in Explore | `formula`, `selection_origin` | active |
+| `undo_formula_change` | Undo a published formula selection | `selection_origin` | active |
 | `julia_mode_toggle` | Toggle formula mode | `mode`: `julia` or `mandelbrot` | active |
 | `add_keyframe` | Increase view-keyframe count | `count` | active |
 | `save_fractal` | Successful cloud draft save | `document_version`, `formula_kind`, optional built-in `formula` | active |
-| `export_fractal` | Successful PNG export | `scale`, `ssaa`, `document_version`, `formula_kind`, optional built-in `formula` | active |
+| `export_entry_view` | First visible entry per mounted workspace and entry | `entry` | active |
+| `export_workspace_open` | Open advanced media settings | `entry` | active |
+| `export_start` | Accept a media job | `entry`, `format` | active |
+| `export_cancel` | Cancel before handoff | `entry`, `format` | active |
+| `export_failed` | Fail before handoff | `entry`, `format`, stable `error_code` | active |
+| `export_fractal` | Browser download handoff | `entry`, `format`, `width`, `height`, optional `fps`, `render_quality`, `document_version`, `formula_kind`, optional built-in `formula` | active |
 | `project_download` | Successful project download | `file_size_bucket`, `document_version`, `formula_kind`, optional built-in `formula` | active |
 | `project_import` | Successful project import | `custom_formula_count`, `file_size_bucket`, `document_version`, `formula_kind`, optional built-in `formula` | active |
 | `project_import_failed` | Rejected or failed project import | `error_code`, `file_size_bucket`, `document_version`, `formula_kind`, optional built-in `formula` | active |
@@ -299,6 +347,10 @@ unchanged unless a lifecycle note explicitly removes the associated UI.
 | `open_from_gallery` | Current Gallery card activation | `is_builtin` | replace for published cards when they navigate to artwork pages |
 | `star_fractal` | Current Gallery star toggle | `source: 'gallery'` | deprecated; stop sending when Gallery star UI is removed |
 | `fullscreen_toggle` | Current Gallery fullscreen open | `page: 'gallery'`, `action: 'open'` | deprecated for Gallery; stop sending when Gallery fullscreen is removed |
+
+Internal formula selection uses `selection_origin` (builtin-picker, published-library,
+feeling-lucky, profile-reset, artwork-reset). It must not set campaign
+`source` or change Remix provenance.
 
 `file_size_bucket` uses:
 
@@ -328,6 +380,38 @@ explicit `formula_id`.
   reparse URLs or manifests to discover identity.
 
 ## Funnel Definitions
+
+Run the three closed funnels with read-only Analytics credentials. The
+default period is the previous complete Shanghai week. Optional dates
+must be completed days and supplied as a pair.
+
+```bash
+node --import tsx scripts/query-ga4-funnels.ts
+node --import tsx scripts/query-ga4-funnels.ts --traffic=all --device=mobile
+```
+
+Use `--start=YYYY-MM-DD --end=YYYY-MM-DD` and optional
+`--device=desktop|mobile|tablet`. The default traffic is external.
+`missing_dimensions` lists unavailable definitions. Use `--traffic=all`
+explicitly for historical comparisons that include staff and automation.
+Only compare periods with verified full coverage of each required field.
+`no_rows` and `incomplete_rows` do not imply zero conversion.
+
+Creation uses the output union below. Remix starts with a public or community
+Remix activation and ends with an editable result. Quick PNG requires
+`entry=quick_png` for visibility, accepted start and browser handoff.
+Each next step must occur within 30 minutes of the previous step. Rates
+use distinct active users who reached the final step divided by those at
+the first step. A user can retry or start another Remix in that window.
+Use event counts to analyze attempts and errors independently.
+
+Use `scripts/creator-output-funnel.ts` for a closed creator loop followed
+within 1,800 seconds by any output or by a media handoff. Count active users
+once across the output union, even when saving fires both cloud events.
+Label the time window and traffic filter. Do not compare all traffic directly
+to external-only data. Media jobs use `quick_png` or `workspace` as entry,
+one terminal event per start, and no second success on a repeated download.
+Handoff does not prove a file was saved.
 
 The primary release funnel is:
 

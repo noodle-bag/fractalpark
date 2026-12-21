@@ -41,7 +41,6 @@ export const PUBLIC_PROJECT = {
     transformCount: 7,
     /** 6 outside modes + 3 inside modes. */
     coloringModeCount: 9,
-    maxExportScale: 4,
   },
 
   /** Real product render used as README hero, About hero, and Explore poster. */
@@ -90,7 +89,7 @@ export const PUBLIC_PROJECT = {
       href: '/gallery',
       titleEn: 'Save and share',
       summaryEn:
-        'Save artworks and custom formulas to your private cloud with email sign-in and pick them up on any device, publish pieces to the community gallery, or create anonymously and export high-resolution PNG images up to 4× with SSAA anti-aliasing.',
+        'Save artwork and custom formulas privately with email sign-in. Publishing is optional. Without an account, export PNG or JPEG images and, on supported devices, MP4 or WebM animations.',
     },
   ],
 

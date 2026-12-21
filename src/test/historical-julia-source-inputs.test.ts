@@ -8,7 +8,7 @@ import {
   readHistoricalJuliaSourceInput,
   reconstructHistoricalJuliaPackages,
 } from "./fixtures/historical-julia-source-inputs";
-import { reconstructReviewed0421PackageInputs } from "../../scripts/lib/reviewed-release-package-inputs";
+import { reconstructReviewed0421PackageInputs, reconstructReviewed0422PackageInputs, REVIEWED_0422_PACKAGE_HASHES } from "../../scripts/lib/reviewed-release-package-inputs";
 
 const packageJson = readFileSync(join(process.cwd(), "package.json"), "utf8");
 const lockJson = readFileSync(join(process.cwd(), "package-lock.json"), "utf8");
@@ -43,7 +43,16 @@ describe("historical Julia package input reconstruction", () => {
     delete historicalLock.packages["node_modules/@img/colour"].optional;
     delete historicalLock.packages["node_modules/sharp"].optional;
     delete historicalLock.packages["node_modules/sharp/node_modules/semver"].optional;
-    const reviewed0421 = reconstructReviewed0421PackageInputs(packageJson, lockJson);
+    const reviewed0422 = reconstructReviewed0422PackageInputs(packageJson, lockJson);
+    expect(reviewed0422).not.toBeNull();
+    for (const path of ["package.json", "package-lock.json"] as const) {
+      expect(sha256(reviewed0422![path])).toBe(REVIEWED_0422_PACKAGE_HASHES[path]);
+    }
+    expect(reconstructReviewed0422PackageInputs(packageJson, reviewed0422!["package-lock.json"])).toBeNull();
+    expect(reconstructReviewed0422PackageInputs(reviewed0422!["package.json"], lockJson)).toBeNull();
+    const reviewed0421 = reconstructReviewed0421PackageInputs(
+      reviewed0422!["package.json"], reviewed0422!["package-lock.json"],
+    );
     expect(reviewed0421).not.toBeNull();
     expect(historicalPackage).toEqual(JSON.parse(reviewed0421!["package.json"]));
     expect(historicalLock).toEqual(JSON.parse(reviewed0421!["package-lock.json"]));
@@ -63,7 +72,7 @@ describe("historical Julia package input reconstruction", () => {
     ["script", ["scripts", "build"], "echo changed"],
     ["engines", ["engines"], { node: "0" }],
     ["extra field", ["unreviewed"], true],
-    ["unknown version", ["version"], "0.4.23"],
+    ["unknown version", ["version"], "0.4.24"],
     ["mixed package version", ["version"], "0.4.20"],
   ] as const)("rejects package %s changes", (_name, path, value) => {
     expect(() => reconstructHistoricalJuliaPackages(
@@ -89,15 +98,15 @@ describe("historical Julia package input reconstruction", () => {
 
   it("rejects a coordinated but unreviewed application version bump", () => {
     expect(() => reconstructHistoricalJuliaPackages(
-      mutate(packageJson, ["version"], "0.4.23"),
-      mutate(mutate(lockJson, ["version"], "0.4.23"), ["packages", "", "version"], "0.4.23"),
+      mutate(packageJson, ["version"], "0.4.24"),
+      mutate(mutate(lockJson, ["version"], "0.4.24"), ["packages", "", "version"], "0.4.24"),
     )).toThrow("historical-julia-package-input-not-reviewed");
   });
 
   it("rejects whitespace and duplicate-key changes instead of normalizing JSON", () => {
     for (const changed of [
       `${packageJson} `,
-      packageJson.replace('"version": "0.4.22",', '"version": "forged", "version": "0.4.22",'),
+      packageJson.replace('"version": "0.4.23",', '"version": "forged", "version": "0.4.23",'),
     ]) expect(() => reconstructHistoricalJuliaPackages(changed, lockJson)).toThrow();
   });
 

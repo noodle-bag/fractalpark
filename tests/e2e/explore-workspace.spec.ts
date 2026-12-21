@@ -80,12 +80,22 @@ test('media export keeps a latest-only real preview and accessible composition c
   await expect.poll(() => image.getAttribute('src'), { timeout: 45_000 }).not.toBe(preDragUrl);
   await page.mouse.up();
   await expect.poll(async () => Number(await dialog.getByRole('spinbutton', { name: 'Vertical pan' }).inputValue())).toBeGreaterThan(0);
+  await expect(dialog.getByText(/Preview is up to date/)).toBeVisible({ timeout: 45_000 });
   const firstUrl = await image.getAttribute('src');
+  // Capture the previous image in the same update as the pending label.
+  // Two Playwright round trips can span the entire next render.
+  await dialog.evaluate(element => {
+    const observer = new MutationObserver(() => {
+      if (!element.textContent?.includes('Rendering latest preview…')) return;
+      element.dataset.pendingPreview = element.querySelector('img')?.getAttribute('src') ?? '';
+      observer.disconnect();
+    });
+    observer.observe(element, { childList: true, subtree: true, characterData: true });
+  });
   const fill = dialog.getByRole('button', { name: 'Fill', exact: true });
   await fill.click();
   await expect(fill).toHaveAttribute('aria-pressed', 'true');
-  await expect(dialog.getByText(/Rendering latest preview…/)).toBeVisible();
-  await expect(image).toHaveAttribute('src', firstUrl!);
+  await expect(dialog).toHaveAttribute('data-pending-preview', firstUrl!);
   await expect.poll(() => image.getAttribute('src'), { timeout: 45_000 }).not.toBe(firstUrl);
   await dialog.getByRole('spinbutton', { name: 'Zoom' }).fill('2');
   await expect(dialog.getByRole('button', { name: 'Custom', exact: true })).toHaveAttribute('aria-pressed', 'true');
@@ -177,6 +187,8 @@ test('animation speed snaps across pointer and keyboard input and restores from 
   await expect(slider).toHaveValue('1');
   await expect(slider).toHaveAttribute('aria-valuetext', '0.5×');
 
+  await slider.scrollIntoViewIfNeeded();
+  await expect(slider).toBeInViewport();
   const box = (await slider.boundingBox())!;
   await page.mouse.click(box.x + box.width - 2, box.y + box.height / 2);
   await expect(slider).toHaveValue('12');
@@ -238,6 +250,10 @@ test('animation export workspace exposes approved profiles, summary and a real c
   await expect(animationImage).toBeVisible({ timeout: 45_000 });
   await dialog.getByRole('combobox', { name: 'Size' }).selectOption('portrait-uhd');
   await expect(dialog.getByTestId('media-export-animation-summary')).toContainText('2160 × 3840');
+  await expect.poll(() => animationImage.evaluate(element => {
+    const image = element as HTMLImageElement;
+    return [image.naturalWidth, image.naturalHeight];
+  }), { timeout: 45_000 }).toEqual([405, 720]);
   await expect.poll(async () => {
     const box = await animationPreview.boundingBox();
     return box ? box.width / box.height : 0;
@@ -299,7 +315,7 @@ for (const width of [1440, 1180]) {
     await power.press('Enter');
     await ready(page);
     expect(await page.getByRole('tab', { name: 'Formula', exact: true }).boundingBox()).toEqual(tabBounds);
-    await page.getByRole('button', { name: 'Export PNG', exact: true }).click();
+    await page.getByRole('button', { name: 'Export Media', exact: true }).click();
     await expect(page.getByRole('dialog')).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(page.getByTestId('explore-artwork-bar')).toBeVisible();
@@ -373,7 +389,9 @@ for (const width of [390, 320]) {
     await expect(panel).not.toHaveAttribute('data-position');
     await expect(page.getByRole('tab', { name: 'Formula', exact: true })).toBeVisible();
     await expect(page.getByTestId('explore-artwork-bar')).toBeVisible();
-    const compactActions = page.getByTestId('explore-artwork-bar').getByRole('button');
+    const compactActions = page.getByTestId('explore-artwork-bar').locator('[data-wrapped]').getByRole('button');
+    await expect(compactActions).toHaveCount(5);
+    await expect(page.getByTestId('quick-png').getByRole('button')).toHaveAttribute('data-variant', 'default');
     for (const action of await compactActions.all()) {
       await expect(action).toHaveAttribute('data-variant', 'ghost');
     }
@@ -418,12 +436,12 @@ for (const width of [390, 320]) {
     await expect.poll(() => new URL(page.url()).searchParams.get('jre')).toBe('0.123457');
     await expect.poll(() => new URL(page.url()).searchParams.get('jim')).toBe('-0.345679');
     const editedUrl = page.url();
-    await page.getByRole('button', { name: 'Export PNG', exact: true }).click();
+    await page.getByRole('button', { name: 'Export Media', exact: true }).click();
     await expect(page.getByRole('dialog')).toBeVisible();
     await expect.poll(() => page.evaluate(() => history.state.fractalParkPanel?.modal)).toBe(true);
     await page.goBack();
     await expect(page.getByRole('dialog')).not.toBeVisible();
-    await expect(page.getByRole('button', { name: 'Export PNG', exact: true })).toBeFocused();
+    await expect(page.getByRole('button', { name: 'Export Media', exact: true })).toBeFocused();
     await expect(real).toHaveValue('0.123456789');
     await expect(imaginary).toHaveValue('-0.3456789');
     expect(page.url()).toBe(editedUrl);
@@ -527,7 +545,12 @@ test('seven locales retain complete mobile actions and all Tabs in the split pan
       const panel = page.getByTestId('explore-inspector');
       await expect(panel).toHaveAttribute('data-layout', 'mobile');
       await expect(page.getByTestId('explore-artwork-bar')).toBeVisible();
-      const actions = page.getByTestId('explore-artwork-bar').getByRole('button');
+      const bar = page.getByTestId('explore-artwork-bar');
+      const quick = bar.getByTestId('quick-png').getByRole('button');
+      await expect(quick).toBeEnabled();
+      await quick.scrollIntoViewIfNeeded();
+      await expect(quick).toBeInViewport();
+      const actions = bar.locator('[data-wrapped]').getByRole('button');
       await expect(actions).toHaveCount(5);
       for (const action of await actions.all()) {
         await action.scrollIntoViewIfNeeded();

@@ -1,5 +1,6 @@
 import { getRequestConfig } from 'next-intl/server';
 import { routing } from './routing';
+import { productMessages } from './product-messages';
 
 type Locale = (typeof routing.locales)[number];
 
@@ -18,6 +19,6 @@ export default getRequestConfig(async ({ requestLocale }) => {
 
   return {
     locale,
-    messages: messages.default,
+    messages: productMessages(messages.default),
   };
 });

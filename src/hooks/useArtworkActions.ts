@@ -1,7 +1,8 @@
 'use client';
 
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { startExportAttempt } from '@/lib/export-analytics';
 import { trackEvent } from '@/components/analytics/PageViewTracker';
 import { useCloudSession } from '@/components/cloud/CloudSessionProvider';
 import type { FractalDocument } from '@/engine/document';
@@ -25,12 +26,15 @@ import {
   resolveCustomFormula,
 } from '@/lib/formula-resolver';
 import {
+  canvasViewport,
+  isMediaExportErrorCode,
   createMediaExportRequest,
   getMediaExportPreviewDimensions,
   preflightMediaExportRequest,
   resolveMediaExportVideoBitrate,
   type AnimationExportRequest,
   type ImageExportRequest,
+  type MediaExportErrorCode,
 } from '@/lib/media-export';
 import {
   exportImageBlob,
@@ -68,11 +72,13 @@ export type CloudSyncPhase =
   | 'offline'
   | 'session-expired';
 
-export type ArtworkActionStatus =
+export type ArtworkActionStatus = (
   | { phase: 'idle' }
+  | { phase: 'canceled'; operation: 'export' }
   | { phase: 'pending'; operation: ArtworkOperation }
   | { phase: 'success'; operation: ArtworkOperation }
-  | { phase: 'error'; operation: ArtworkOperation; code: ArtworkActionErrorCode };
+  | { phase: 'error'; operation: ArtworkOperation; code: ArtworkActionErrorCode }
+) & { quick?: { width: number; height: number }; mediaError?: MediaExportErrorCode };
 
 interface SaveInput {
   name: string;
@@ -113,6 +119,7 @@ export interface CloudDraftSaveSurface {
 }
 
 interface UseArtworkActionsOptions {
+  onOutput?: () => void;
   document: FractalDocument;
   effectiveIterations: number;
   getCanvas: () => HTMLCanvasElement | null;
@@ -130,9 +137,15 @@ export function useArtworkActions({
   loadDocument,
   cloudDraft,
   onDraftCreated,
+  onOutput,
 }: UseArtworkActionsOptions) {
   const [status, setStatus] = useState<ArtworkActionStatus>({ phase: 'idle' });
   const [cloudPhase, setCloudPhase] = useState<CloudSyncPhase>('idle');
+  const imageJob = useRef<{
+    controller: AbortController;
+    finish: ReturnType<typeof startExportAttempt>;
+  } | null>(null);
+
   const pendingRef = useRef(false);
   const { state: cloudSession, openSignIn } = useCloudSession();
 
@@ -146,7 +159,8 @@ export function useArtworkActions({
   const succeed = useCallback((operation: ArtworkOperation) => {
     pendingRef.current = false;
     setStatus({ phase: 'success', operation });
-  }, []);
+    if (operation !== 'import') onOutput?.();
+  }, [onOutput]);
 
   const fail = useCallback((operation: ArtworkOperation, code: ArtworkActionErrorCode) => {
     pendingRef.current = false;
@@ -154,7 +168,7 @@ export function useArtworkActions({
   }, []);
 
   const clearStatus = useCallback(() => {
-    pendingRef.current = false;
+    if (pendingRef.current) return;
     setStatus({ phase: 'idle' });
   }, []);
 
@@ -364,10 +378,7 @@ export function useArtworkActions({
       kind: 'image',
       document: exportDocument,
       formulaAssets: readEffectiveFormulaAssets(document.formula.formulaId),
-      sourceViewport: {
-        width: Math.max(1, canvas.clientWidth || canvas.width),
-        height: Math.max(1, canvas.clientHeight || canvas.height),
-      },
+      sourceViewport: canvasViewport(canvas),
       createdAt: Date.now(),
     });
     if (!request.ok || request.value.kind !== 'image') return null;
@@ -384,30 +395,61 @@ export function useArtworkActions({
     return exportImageBlob(request, signal);
   }, [createImageRequest]);
 
-  const exportImage = useCallback(async (submission: ImageExportWorkspaceSubmission) => {
+  const abortImage = useCallback(() => {
+    const job = imageJob.current;
+    if (!job) return false;
+    imageJob.current = null;
+    pendingRef.current = false;
+    job.controller.abort();
+    job.finish('canceled');
+    return true;
+  }, []);
+
+  useEffect(() => () => { abortImage(); }, [abortImage]);
+
+  const cancelImage = useCallback(() => {
+    if (abortImage()) setStatus({ phase: 'canceled', operation: 'export' });
+  }, [abortImage]);
+
+  const exportImage = useCallback(async (
+    submission: ImageExportWorkspaceSubmission,
+    entry: 'quick_png' | 'workspace' = 'workspace',
+  ) => {
     if (!begin('export')) return false;
+    const quick = entry === 'quick_png' ? { width: submission.width, height: submission.height } : undefined;
+    if (quick) setStatus({ phase: 'pending', operation: 'export', quick });
+    const job = {
+      controller: new AbortController(),
+      finish: startExportAttempt(entry, submission.format),
+    };
+    imageJob.current = job;
     try {
       const request = createImageRequest(submission, false);
-      if (!request) {
-        fail('export', 'export-failed');
-        return false;
-      }
-      const blob = await exportImageBlob(request, new AbortController().signal);
+      if (!request) throw 'invalid-request';
+      const blob = await exportImageBlob(request, job.controller.signal);
+      if (imageJob.current !== job || job.controller.signal.aborted) return false;
       handoffMediaExportDownload(blob, request.filename);
-      trackEvent('export_fractal', {
-        format: submission.format,
-        width: submission.width,
-        height: submission.height,
-        render_quality: submission.renderQuality,
-        ...getArtworkAnalyticsContext(document),
+      job.finish('success', {
+        width: request.width,
+        height: request.height,
+        render_quality: request.renderQuality,
+        ...getArtworkAnalyticsContext(request.document),
       });
-      succeed('export');
+      pendingRef.current = false;
+      setStatus({ phase: 'success', operation: 'export', quick });
+      onOutput?.();
       return true;
-    } catch {
-      fail('export', 'export-failed');
+    } catch (error) {
+      if (imageJob.current !== job) return false;
+      const mediaError = isMediaExportErrorCode(error) ? error : 'render-failed';
+      job.finish(mediaError);
+      pendingRef.current = false;
+      setStatus({ phase: 'error', operation: 'export', code: 'export-failed', quick, mediaError });
       return false;
+    } finally {
+      if (imageJob.current === job) imageJob.current = null;
     }
-  }, [begin, createImageRequest, document, fail, succeed]);
+  }, [begin, createImageRequest, onOutput]);
 
   const exportAnimation = useCallback(async (
     submission: AnimationExportWorkspaceSubmission,
@@ -415,11 +457,13 @@ export function useArtworkActions({
     onProgress: (progress: AnimationFramePipelineProgress) => void,
   ) => {
     if (!begin('export')) return false;
+    const finish = startExportAttempt('workspace', submission.format);
     try {
       const canvas = getCanvas();
       const keyframes = document.animation?.viewKeyframes ?? [];
       const baseDuration = totalDuration(buildTimeline(keyframes));
       if (!canvas || keyframes.length < 2 || baseDuration <= 0) {
+        finish('invalid-request');
         fail('export', 'export-failed');
         return false;
       }
@@ -454,11 +498,13 @@ export function useArtworkActions({
         createdAt: Date.now(),
       });
       if (!request.ok || request.value.kind !== 'animation') {
+        finish('invalid-request');
         fail('export', 'export-failed');
         return false;
       }
       const preflight = preflightMediaExportRequest(request.value, { qualified: true });
       if (!preflight.ok) {
+        finish(preflight.code);
         fail('export', 'export-failed');
         return false;
       }
@@ -467,9 +513,9 @@ export function useArtworkActions({
         request.value as AnimationExportRequest,
         { signal, onProgress },
       );
+      signal.throwIfAborted();
       handoffMediaExportDownload(encoded.blob, request.value.filename);
-      trackEvent('export_fractal', {
-        format: submission.format,
+      finish('success', {
         width: submission.width,
         height: submission.height,
         fps: submission.fps,
@@ -483,9 +529,12 @@ export function useArtworkActions({
       };
     } catch (error) {
       if (signal.aborted || (error instanceof DOMException && error.name === 'AbortError')) {
+        finish('canceled');
+        pendingRef.current = false;
         clearStatus();
         return false;
       }
+      finish(isMediaExportErrorCode(error) ? error : 'render-failed');
       fail('export', 'export-failed');
       return false;
     }
@@ -548,6 +597,7 @@ export function useArtworkActions({
     download,
     importFile,
     previewImage,
+    cancelImage,
     exportImage,
     exportAnimation,
     probeAnimation,

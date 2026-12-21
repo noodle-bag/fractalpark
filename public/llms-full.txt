@@ -1,62 +1,34 @@
-# FractalPark - Complete Documentation
+# FractalPark · Product and reference guide
 
-> Fractal art exploration with real-time GPU rendering
-> Version: 0.4.13
-> Website: https://www.fractalpark.com
+FractalPark is an open-source, formula-first fractal knowledge and creation platform with published formula source you can read and run, plus a distinct Classic-compatible formula editor.
 
----
+Version 0.4.23
 
-## Table of Contents
+The Formula Atlas covers 534 published Standard Definitions in 7 structural families. The 94 Classic formulas are part of that total. There are 21 in-depth Formula Guides and 26 curated gallery presets.
 
-1. [Overview](#overview)
-2. [Site Pages](#site-pages)
-3. [Built-in Formulas](#built-in-formulas)
-4. [Transform Plugins](#transform-plugins)
-5. [Coloring Modes](#coloring-modes)
-6. [.frm Formula Syntax](#frm-formula-syntax)
-7. [URL Parameter Reference](#url-parameter-reference)
-8. [Technology Stack](#technology-stack)
-9. [API Endpoints](#api-endpoints)
+Create in a browser with WebGL, without signing in. Export PNG or JPEG images locally. MP4 and WebM animation export depends on browser and device support. Download a project file to keep editing. Email sign-in enables a private cloud library. Community publishing requires a separate action.
 
----
-
-## Overview
-
-FractalPark is a browser-based fractal art generator using WebGL for real-time rendering. It features a plugin architecture supporting 94 fractal formulas, custom formula editing via Fractint-style .frm compatibility and FractalPark native directives, document-first state, and a personal gallery system.
-
-### Key Capabilities
-
-- Real-time GPU-accelerated fractal rendering (WebGL 1)
-- 94 built-in escape-time and convergence-style fractal formulas
-- Custom formula editor with Fractint-style .frm parser and FractalPark native directives
-- 7 UV coordinate transforms
-- 9 coloring modes with orbit channel support
-- High-resolution PNG export (up to 4x)
-- Personal collection with localStorage persistence
-- Multilingual interface (English, Simplified Chinese, Portuguese, Korean, Russian, Spanish, French)
-
----
+The software is MIT licensed. Check each Formula Record for source, attribution, and reuse terms. Published community images use CC BY 4.0. Publishing your own custom formula source requires an explicit MIT grant. Private saving does not publish your work.
 
 ## Site Pages
 
-Canonical host is `https://www.fractalpark.com`. Explore is the default landing; the legacy locale roots `/en` and `/zh` respond with a permanent HTTP 301 to the corresponding Explore URL.
+Use the canonical origin https://www.fractalpark.com. Replace the locale segment with en, zh, pt, ko, ru, es or fr. Follow canonical UUID links from the directory. Localized records retain their original identifiers.
 
-| Page | URL | Notes |
-|------|-----|-------|
-| Explore (default landing) | https://www.fractalpark.com/en/explore | Interactive workspace and canonical product page |
-| Formula Atlas | https://www.fractalpark.com/en/formulas | 94 formulas across 7 families |
-| Formula Guides | https://www.fractalpark.com/en/formulas/mandelbrot | 21 in-depth guides; replace the slug for each formula |
-| FRM Guide | https://www.fractalpark.com/en/formulas/frm | Fractint-compatible FRM language guide |
-| FRM Editor | https://www.fractalpark.com/en/formulas/editor | Standalone FRM authoring workflow |
-| Gallery | https://www.fractalpark.com/en/gallery | Published presets and on-device artworks |
-| Drift | https://www.fractalpark.com/en/drift | Immersive preset slideshow; `noindex, follow`, excluded from the sitemap |
-| About | https://www.fractalpark.com/en/about | Project facts, boundaries, and license |
+| Page | URL | Purpose |
+|---|---|---|
+| Explore | https://www.fractalpark.com/en/explore | Interactive workspace |
+| Atlas | https://www.fractalpark.com/en/formulas | Families, Classic collection and learning guides |
+| Directory | https://www.fractalpark.com/en/formulas/directory | Standard Definitions, sources and stable citations |
+| Mandelbrot | https://www.fractalpark.com/en/formulas/00e14aa8-b766-54ea-a359-3f5d20d329b7 | Guide with a starting view |
+| Burning Ship | https://www.fractalpark.com/en/formulas/2ab193f5-4919-5e5c-a9fb-c1a0e3f5eb02 | Guide with a starting view |
+| FRM Guide | https://www.fractalpark.com/en/formulas/frm | Tested Classic-compatible subset |
+| FRM Editor | https://www.fractalpark.com/en/formulas/editor | Import, diagnostics and preview |
+| Gallery | https://www.fractalpark.com/en/gallery | Curated presets and community publications |
+| About | https://www.fractalpark.com/en/about | Project facts and limits |
 
-Every page also exists under `/zh` with Simplified Chinese content and `zh-CN` document language.
+## Formula examples
 
----
-
-## Built-in Formulas
+The following historical short names illustrate a selection of formulas. For current definitions, math, rights and exact identifiers, consult the corresponding Formula Record. The editor supports a tested subset of Classic FRM syntax. Published FRM-like v1 definitions and the custom editor have different contracts.
 
 ### Classic Family (13)
 
@@ -132,7 +104,7 @@ Transforms modify UV coordinates before fractal iteration:
 
 ## Coloring Modes
 
-### Outside Coloring (5 modes)
+### Outside Coloring (6 modes)
 
 | ID | Name | Description |
 |----|------|-------------|
@@ -141,6 +113,7 @@ Transforms modify UV coordinates before fractal iteration:
 | stripe | Stripe | Angular stripe patterns |
 | binary | Binary | Even/odd iteration bands |
 | tia | TIA | Triangle Inequality Average |
+| orbitEcho | Orbit Echo | Orbit-based coloring |
 
 ### Inside Coloring (3 modes)
 
@@ -285,7 +258,7 @@ MyFormula {
 
 ## URL Parameter Reference
 
-All fractal state is URL-serializable. Share links restore exact state. The canonical implementation is `src/lib/url-params.ts`; use the compact keys below.
+Share links encode supported view settings. Use project files to preserve editable artwork and dependencies. The canonical implementation is `src/lib/url-params.ts`; use the compact keys below.
 
 ### Position & View
 
@@ -362,7 +335,7 @@ All fractal state is URL-serializable. Share links restore exact state. The cano
 ## Technology Stack
 
 ### Frontend
-- **Framework**: Next.js 16 (App Router, Turbopack)
+- **Framework**: Next.js 16 (App Router)
 - **UI Library**: React 19
 - **Language**: TypeScript 5 (strict mode)
 - **Styling**: Tailwind CSS 4 + shadcn/ui (New York style)
@@ -379,118 +352,17 @@ All fractal state is URL-serializable. Share links restore exact state. The cano
 - **Editor**: CodeMirror 6 with custom .frm syntax highlighting
 - **Code Gen**: AST to GLSL transpiler
 
-### Storage
-- **Personal Gallery**: localStorage (JPEG thumbnails + JSON params)
-- **Limit**: ~50 fractals / 5MB
+### Storage and sharing
 
-### Deployment
-- **Platform**: Vercel
-- **Analytics**: Vercel Analytics + Speed Insights
+- Signed-in private cloud drafts and formulas can be reopened across devices.
+- Local project download and import preserve editable work. Media files contain rendered output.
+- Remix links preserve provenance. Follow the record-specific terms before reusing source.
 
----
+## References
 
-## API Endpoints
-
-### Static Endpoints
-
-| Endpoint | Description |
-|----------|-------------|
-| `/llms.txt` | Concise project overview for AI assistants |
-| `/llms-full.txt` | Complete documentation (this file) |
-| `/robots.txt` | Crawler access rules |
-| `/sitemap.xml` | XML sitemap with hreflang |
-
-### Preset API (Planned)
-
-```
-GET /api/presets
-```
-
-Returns curated preset fractal parameters as JSON. Useful for AI assistants to recommend specific fractal views.
-
-Example response:
-```json
-{
-  "presets": [
-    {
-      "id": "mandelbrot-seahorse",
-      "name": "Seahorse Valley",
-      "description": "Famous Mandelbrot zoom location",
-      "params": {
-        "formula": "mandelbrot",
-        "cx": -0.745,
-        "cy": 0.113,
-        "z": 10,
-        "iter": 500
-      }
-    }
-  ]
-}
-```
-
----
-
-## Changelog
-
-### v0.4.13 (2026-08-01)
-- Formula Atlas with 94 formulas, 21 bilingual Formula Guides, an FRM Guide, and the standalone beta FRM Editor
-- Explore as the default landing page, with the immersive preset slideshow moved to the noindex Drift route
-- FractalPark Collection and 26 localized artwork pages with canonical URLs, CC BY 4.0 renders, and native fullscreen playback
-- Remix provenance retained in saved artwork metadata, plus content analytics for learning-to-creation journeys
-- Shared public product facts across README, About, metadata, JSON-LD, sitemap, and llms documentation
-- Compatibility retained for legacy Explore URLs, saved artworks, project files, and custom formulas
-
-### v0.4.12 (2026-07-25)
-- Fractal Document v2 and project Envelope v1 contracts with tolerant readers
-- Portable `.fractal.json` project download and import, including custom FRM assets
-- Persistent Explore artwork actions: gallery save, project download/import, PNG export, and full reset
-- Document-first gallery storage with legacy saved artworks still readable
-
-### v0.4.11 (2026-04-24)
-- Formula language upgrade with Fractint compatibility improvements
-- FractalPark native directives, orbit channels, formula parameters, and authoring UX
-- 94 built-in formulas
-
-### v0.4.9 (2026-03-29)
-- Formula library foundation and quality pass
-- Built-in formula catalog expanded to 94 formulas
-
-### v0.4.2 (2026-02-21)
-- Custom formula editor with .frm parser
-- CodeMirror 6 integration
-
-### v0.4.0 (2026-02-20)
-- Plugin architecture (4-dimensional: formula/coloring/transform)
-- Formula Browser UI
-- 7 transform plugins
-
-### v0.3.0 (2026-02-19)
-- Advanced coloring system (5 outside + 3 inside modes)
-- DEM lighting
-- SSAA support
-
-### v0.2.0 (2026-02-16)
-- Julia sets
-- Gradient editor
-- PNG export
-
-### v0.1.0 (2026-02-15)
-- Initial release
-- Core Mandelbrot rendering
-
----
-
-## License & Credits
-
-FractalPark is a personal project exploring the intersection of mathematics, art, and web technology.
-
-Built with open source:
-- Next.js, React, TypeScript
-- Tailwind CSS, shadcn/ui
-- CodeMirror 6
-- WebGL/GLSL
-
----
-
-*Last updated: 2026-08-01*
-*For updates: https://github.com/noodle-bag/fractalpark*
+- [Current release history](https://github.com/noodle-bag/fractalpark/releases)
+- [Project source and documentation](https://github.com/noodle-bag/fractalpark)
+- [Sitemap](https://www.fractalpark.com/sitemap.xml)
+- [Crawler policy](https://www.fractalpark.com/robots.txt)
+- [Privacy](https://www.fractalpark.com/en/privacy)
+- [Terms](https://www.fractalpark.com/en/terms)

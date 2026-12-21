@@ -1431,6 +1431,22 @@
       "animation": "动画"
     },
     "artworkActions": {
+      "outputHint": {
+        "message": "想保留这张图？下载 PNG，或用导出媒体调整尺寸。",
+        "dismiss": "关闭提示"
+      },
+      "quick": {
+        "action": "下载 PNG",
+        "hint": "当前画面 · 短边 1080 像素",
+        "wait": "等待画面完成",
+        "limit": "画面比例超限，请使用导出媒体调整尺寸。",
+        "pending": "正在生成 PNG…",
+        "canceled": "已取消，本次未下载。",
+        "sent": "已交给浏览器下载。",
+        "renderError": "渲染失败，请重试或调整导出设置。",
+        "encodeError": "PNG 编码失败，请调整导出设置。",
+        "downloadError": "下载失败，请重试。"
+      },
       "toolbar": "作品操作",
       "common": {
         "cancel": "取消"
@@ -1445,25 +1461,25 @@
         "session-expired": "会话已过期，请重新登录后再保存。"
       },
       "save": {
-        "short": "保存",
-        "label": "保存到画廊",
-        "title": "保存作品",
+        "short": "云保存",
+        "label": "保存到私人云草稿",
+        "title": "保存到私人云草稿",
         "name": "名称",
         "placeholder": "输入名称...",
         "confirm": "保存",
         "pending": "保存中..."
       },
       "download": {
-        "short": "下载",
-        "label": "下载项目"
+        "short": "下载工程",
+        "label": "下载可继续编辑的工程文件"
       },
       "import": {
-        "short": "导入",
-        "label": "导入项目",
+        "short": "导入工程",
+        "label": "导入本地工程文件",
         "dropHint": "将 .fractal.json 文件拖放到这里"
       },
       "export": {
-        "short": "导出",
+        "short": "导出媒体",
         "label": "导出媒体",
         "title": "导出媒体",
         "description": "在浏览器本地生成图片或动画。",
@@ -1501,7 +1517,7 @@
       },
       "status": {
         "save": {
-          "success": "已保存到画廊。"
+          "success": "已保存私人草稿。"
         },
         "download": {
           "success": "项目已下载。"
@@ -1959,11 +1975,12 @@
       "glslErrorUnmapped": "GLSL Compile error（无法映射到源码位置）"
     },
     "landing": {
+      "requirements": "启用 JavaScript 和 WebGL 后即可互动探索。你也可以直接阅读公式指南。",
       "heading": "FractalPark 分形公园: 浏览器里的开源分形生成器",
       "whatIsHeading": "什么是 FractalPark 分形公园?",
       "whatIsAnswer": "FractalPark 是一个免费、开源（MIT）的分形知识与创作平台，完全使用浏览器中的 WebGL 渲染：{formulaCount} 个已发布的 Standard Definition，分属 {formulaFamilyCount} 个结构家族，其中 {classicFormulaCount} 个同时属于 Classic 集合；另有已发布的 FRM-like v1 源码、Classic-compatible FRM Editor 工作流和高分辨率 PNG 导出。创作无需账户；保存作品和公式需要使用电子邮件登录及私有云库。",
       "capabilitiesHeading": "核心能力",
-      "capabilitiesIntro": "{formulaCount} 个已发布 Standard Definition，分属 {formulaFamilyCount} 个结构家族 · 其中 {classicFormulaCount} 个同时属于 Classic 集合 · {formulaGuideCount} 篇深度公式指南 · {transformCount} 种变换 · {coloringModeCount} 种着色模式 · 可分享 URL · 最高 {maxExportScale}× PNG 导出",
+      "capabilitiesIntro": "{formulaCount} 个已发布 Standard Definition，分属 {formulaFamilyCount} 个结构家族 · 其中 {classicFormulaCount} 个同时属于 Classic 集合 · {formulaGuideCount} 篇深度公式指南 · {transformCount} 种变换 · {coloringModeCount} 种着色模式 · 可分享 URL · PNG 和 JPEG 图片导出，设备支持时还可导出 MP4 和 WebM 动画",
       "linksHeading": "继续了解",
       "links": {
         "formulas": "公式图鉴——每个公式的数学解释、历史与在线示例",
@@ -2064,7 +2081,7 @@
     },
     "gallery": {
       "title": "我的画廊 | 个人分形收藏 - 分形公园 FractalPark",
-      "description": "您的个人分形艺术画廊.保存、整理和分享您最喜爱的分形创作.探索精选预设分形, 或从 94 个内置公式和自定义公式编辑器中创建独特作品.实时 WebGL 渲染, 7 种着色模式, 自定义调色板, 高分辨率 PNG 导出, 完全免费开源无需安装任何软件."
+      "description": "浏览精选分形与社区公开作品，登录后可管理自己的私人作品。"
     },
     "about": {
       "title": "关于 | 开源浏览器分形生成器 - 分形公园 FractalPark",
@@ -2116,6 +2133,8 @@
     "next": "下一个预设"
   },
   "publicProject": {
+    "mediaDescription": "FractalPark 是一款采用 MIT 许可的开源浏览器分形生成器，使用 WebGL 进行实时 GPU 渲染。它具有 {formulaCount} 个已发布的 Standard Definition，分属 {formulaFamilyCount} 个结构家族，其中 {classicFormulaCount} 个同时属于 Classic 集合；还有 {formulaGuideCount} 篇 Formula Guide、已发布的 FRM-like v1 源码、采用 AST-to-GLSL transpilation 的独立 Classic-compatible FRM Editor、{transformCount} 个 UV 变换插件、{coloringModeCount} 种着色模式、可分享 URL、供作品和公式使用的电子邮件登录云库、社区发布，以及 PNG 和 JPEG 图片导出，设备支持时还可导出 MP4 和 WebM 动画。采用 Next.js、React 和 TypeScript 构建。",
+    "overview": "以公式为核心的开源分形知识与创作平台，运行于浏览器中：534 个已发布的 Standard Definition，分属 7 个结构家族，其中 94 个同时属于 Classic 集合；另有实时 WebGL 渲染、已发布的 FRM-like v1 源码、Classic-compatible FRM Editor 和PNG 和 JPEG 图片导出，设备支持时还可导出 MP4 和 WebM 动画。",
     "tagline": "FractalPark 是一个开源、以公式为核心的分形知识与创作平台，提供可阅读和运行的已发布公式源码，以及独立的 Classic-compatible 公式 editor。",
     "definition": "FractalPark 是一款免费、开源（MIT）的 WebGL 应用，用于探索、学习和创作分形艺术。它提供 {formulaCount} 个已发布的 Standard Definition，分属 {formulaFamilyCount} 个结构家族，其中 {classicFormulaCount} 个同时属于 Classic 集合；还有 {formulaGuideCount} 篇深度 Formula Guide、已发布的 FRM-like v1 源码、Classic-compatible 独立 FRM Editor 及社区 Gallery。渲染在浏览器中进行；保存作品和公式需要使用电子邮件登录及私有云库。",
     "aiDescription": "FractalPark 是一款采用 MIT 许可的开源浏览器分形生成器，使用 WebGL 进行实时 GPU 渲染。它具有 {formulaCount} 个已发布的 Standard Definition，分属 {formulaFamilyCount} 个结构家族，其中 {classicFormulaCount} 个同时属于 Classic 集合；还有 {formulaGuideCount} 篇 Formula Guide、已发布的 FRM-like v1 源码、采用 AST-to-GLSL transpilation 的独立 Classic-compatible FRM Editor、{transformCount} 个 UV 变换插件、{coloringModeCount} 种着色模式、可分享 URL、供作品和公式使用的电子邮件登录云库、社区发布，以及最高 {maxExportScale}x 的高分辨率 PNG 导出。采用 Next.js、React 和 TypeScript 构建。",
@@ -2135,7 +2154,7 @@
       },
       "saveExport": {
         "title": "保存与分享",
-        "summary": "邮箱登录后，可把作品和自定义公式存入私有云库并在任意设备继续使用，也可将作品发布到社区画廊；无需登录也能创作，并可用最高 4 倍 SSAA 抗锯齿导出高分辨率 PNG。"
+        "summary": "用邮箱登录可将作品和自定义公式存入私人云库，是否发布由你决定。无需登录即可导出 PNG 或 JPEG 图片，设备支持时还可导出 MP4 或 WebM 动画。"
       }
     },
     "boundariesHeading": "当前边界与未来方向",

@@ -85,7 +85,7 @@ test.describe('Cloud drafts journey', () => {
     // 1. Anonymous save: the OTP dialog opens instead of any local write.
     await page.goto('/en/explore');
     await waitForFractalCanvasReady(page);
-    await page.getByRole('button', { name: /save to gallery/i }).click();
+    await page.getByRole('button', { name: /Save private cloud draft/i }).click();
     await page.getByLabel(/name/i).fill(artworkName);
     await page.getByRole('button', { name: /^save$/i }).click();
     await expect(page.getByLabel(/email/i)).toBeVisible({ timeout: 15000 });
@@ -108,7 +108,7 @@ test.describe('Cloud drafts journey', () => {
     await waitForFractalCanvasReady(page);
 
     // 5. Save again while signed in: in-place update, revision moves to 2.
-    await page.getByRole('button', { name: /save to gallery/i }).click();
+    await page.getByRole('button', { name: /Save private cloud draft/i }).click();
     await page.getByLabel(/name/i).fill(`${artworkName} v2`);
     await page.getByRole('button', { name: /^save$/i }).click();
     await expect(page.getByText(/saved to your cloud/i)).toBeVisible({ timeout: 20000 });

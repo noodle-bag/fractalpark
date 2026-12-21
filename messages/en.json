@@ -1431,6 +1431,22 @@
       "animation": "Animation"
     },
     "artworkActions": {
+      "outputHint": {
+        "message": "Want to keep this image? Download PNG or use Export Media to change the size.",
+        "dismiss": "Dismiss tip"
+      },
+      "quick": {
+        "action": "Download PNG",
+        "hint": "Current view · 1080 px short side",
+        "wait": "Waiting for the frame",
+        "limit": "Aspect ratio exceeds the limit. Use Export Media.",
+        "pending": "Generating PNG…",
+        "canceled": "Canceled. No download started.",
+        "sent": "Download sent to your browser.",
+        "renderError": "Rendering failed. Retry or adjust export settings.",
+        "encodeError": "PNG encoding failed. Try another export setting.",
+        "downloadError": "Download failed. Please retry."
+      },
       "toolbar": "Artwork actions",
       "common": {
         "cancel": "Cancel"
@@ -1445,16 +1461,16 @@
         "session-expired": "Your session expired. Sign in again to keep saving."
       },
       "save": {
-        "short": "Save",
-        "label": "Save to Gallery",
-        "title": "Save Artwork",
+        "short": "Save draft",
+        "label": "Save private cloud draft",
+        "title": "Save private cloud draft",
         "name": "Name",
         "placeholder": "Enter a name...",
         "confirm": "Save",
         "pending": "Saving..."
       },
       "download": {
-        "short": "Download",
+        "short": "Get project",
         "label": "Download Project"
       },
       "import": {
@@ -1463,7 +1479,7 @@
         "dropHint": "Drop a .fractal.json file here"
       },
       "export": {
-        "short": "Export",
+        "short": "Export media",
         "label": "Export Media",
         "title": "Export Media",
         "description": "Create an image or animation locally in your browser.",
@@ -1501,7 +1517,7 @@
       },
       "status": {
         "save": {
-          "success": "Saved to Gallery."
+          "success": "Private draft saved."
         },
         "download": {
           "success": "Project downloaded."
@@ -1959,11 +1975,12 @@
       "glslErrorUnmapped": "GLSL compile error (location cannot be mapped)"
     },
     "landing": {
+      "requirements": "Enable JavaScript and WebGL to explore interactively. You can still read the formula guides.",
       "heading": "FractalPark: open-source fractal generator in your browser",
       "whatIsHeading": "What is FractalPark?",
       "whatIsAnswer": "FractalPark is a free, open-source (MIT) fractal knowledge and creation platform that renders entirely in your browser with WebGL: {formulaCount} published Standard Definitions across {formulaFamilyCount} structural families, of which {classicFormulaCount} also belong to the Classic collection; published FRM-like v1 source; a Classic-compatible FRM Editor workflow; and high-resolution PNG export. Creating needs no account; saving artworks and formulas uses email sign-in and a private cloud library.",
       "capabilitiesHeading": "Core capabilities",
-      "capabilitiesIntro": "{formulaCount} published Standard Definitions across {formulaFamilyCount} structural families · of these, {classicFormulaCount} also in the Classic collection · {formulaGuideCount} in-depth Formula Guides · {transformCount} transforms · {coloringModeCount} coloring modes · shareable URLs · PNG export up to {maxExportScale}×",
+      "capabilitiesIntro": "{formulaCount} published Standard Definitions across {formulaFamilyCount} structural families · of these, {classicFormulaCount} also in the Classic collection · {formulaGuideCount} in-depth Formula Guides · {transformCount} transforms · {coloringModeCount} coloring modes · shareable URLs · PNG and JPEG images, plus MP4 and WebM animations on supported devices",
       "linksHeading": "Keep exploring",
       "links": {
         "formulas": "Formula Atlas — every formula with math, history, and live examples",
@@ -2064,7 +2081,7 @@
     },
     "gallery": {
       "title": "My Gallery | Personal Fractal Collection - FractalPark",
-      "description": "Your personal fractal art gallery. Save, organize and share your favorite fractal creations."
+      "description": "Explore featured fractals and community publications. Sign in to manage your private artwork."
     },
     "about": {
       "title": "About | Open Source Browser Fractal Generator - FractalPark",
@@ -2116,6 +2133,8 @@
     "next": "Next preset"
   },
   "publicProject": {
+    "mediaDescription": "FractalPark uses WebGL to explore {formulaCount} published Standard Definitions across {formulaFamilyCount} families, including {classicFormulaCount} Classic formulas. Choose from {formulaGuideCount} guides, inspect FRM-like v1 source, or use the Classic-compatible FRM Editor. Create with {transformCount} transforms and {coloringModeCount} coloring modes. Export PNG or JPEG images and, on supported devices, MP4 or WebM animations. Email sign-in enables private cloud storage and optional community publishing.",
+    "overview": "Explore 534 fractal formulas in WebGL, including 94 Classic formulas. Read FRM-like v1 source. Export PNG or JPEG images and, on supported devices, MP4 or WebM animations.",
     "tagline": "FractalPark is an open-source, formula-first fractal knowledge and creation platform with published formula source you can read and run, plus a distinct Classic-compatible formula editor.",
     "definition": "FractalPark is a free, open-source (MIT) WebGL application for exploring, learning, and creating fractal art. It ships {formulaCount} published Standard Definitions across {formulaFamilyCount} structural families, of which {classicFormulaCount} also belong to the Classic collection; {formulaGuideCount} in-depth Formula Guides; published FRM-like v1 source; a Classic-compatible standalone FRM Editor; and a community Gallery. Rendering runs in your browser; saving works and formulas uses email sign-in and a private cloud library.",
     "aiDescription": "FractalPark is an open-source MIT-licensed browser fractal generator using WebGL for real-time GPU rendering. It features {formulaCount} published Standard Definitions across {formulaFamilyCount} structural families, of which {classicFormulaCount} also belong to the Classic collection; {formulaGuideCount} Formula Guides; published FRM-like v1 source; a distinct Classic-compatible FRM Editor with AST-to-GLSL transpilation; {transformCount} UV transform plugins; {coloringModeCount} coloring modes; shareable URLs; an email sign-in cloud library for artworks and formulas; community publishing; and high-resolution PNG export up to {maxExportScale}x. Built with Next.js, React, and TypeScript.",
@@ -2135,7 +2154,7 @@
       },
       "saveExport": {
         "title": "Save and share",
-        "summary": "Save artworks and custom formulas to your private cloud with email sign-in and pick them up on any device, publish pieces to the community gallery, or create anonymously and export high-resolution PNG images up to 4× with SSAA anti-aliasing."
+        "summary": "Save artwork and custom formulas privately with email sign-in. Publishing is optional. Without an account, export PNG or JPEG images and, on supported devices, MP4 or WebM animations."
       }
     },
     "boundariesHeading": "Current boundaries and future directions",

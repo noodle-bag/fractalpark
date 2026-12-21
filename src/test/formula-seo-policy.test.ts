@@ -1,11 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { STANDARD_MANIFEST_INDEX_V1 } from '@/engine/formulas/v1/standard-manifest';
 import { SUPPORTED_LOCALES } from '@/i18n/supported-locales';
 import {
   buildFormulaSeoSetsV1,
   formulaLocaleKeyV1,
+  formulaPrebuildIds,
   indexableFormulaIdsForLocaleV1,
   loadFormulaSeoSetsV1,
 } from '@/content/teaching/formula-seo-policy';
@@ -132,13 +133,34 @@ describe('formula SEO exact sets v1', () => {
     expect(sets.indexSet).not.toContain(formulaLocaleKeyV1('de', target));
   });
 
+  it('only reduces the explicit, cloud-off preview prebuild', () => {
+    try {
+      vi.stubEnv('FRACTALPARK_PREVIEW_PREBUILD', 'en-es');
+      vi.stubEnv('FRACTALPARK_CREATION_CLOUD_ENABLED', 'false');
+      vi.stubEnv('VERCEL_ENV', 'preview');
+      expect(SUPPORTED_LOCALES.map(code => formulaPrebuildIds(code).length))
+        .toEqual([54, 1, 1, 1, 1, 54, 1]);
+      expect(loadFormulaSeoSetsV1().indexSet).toHaveLength(378);
+      vi.stubEnv('FRACTALPARK_CREATION_CLOUD_ENABLED', 'true');
+      expect(SUPPORTED_LOCALES.flatMap(formulaPrebuildIds)).toHaveLength(378);
+      vi.stubEnv('FRACTALPARK_CREATION_CLOUD_ENABLED', 'false');
+      vi.stubEnv('VERCEL_ENV', 'production');
+      expect(SUPPORTED_LOCALES.flatMap(formulaPrebuildIds)).toHaveLength(378);
+      vi.stubEnv('VERCEL_ENV', 'preview');
+      vi.stubEnv('FRACTALPARK_PREVIEW_PREBUILD', '');
+      expect(SUPPORTED_LOCALES.flatMap(formulaPrebuildIds)).toHaveLength(378);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it('keeps teaching static params while Record metadata uses the public projection', () => {
     const source = readFileSync(
       join(process.cwd(), 'src/app/[locale]/formulas/[formulaId]/page.tsx'),
       'utf8',
     );
     expect(source).toContain(
-      'loadIndexableTeachingFormulaIdsForLocaleV1(params.locale).map',
+      'formulaPrebuildIds(params.locale).map',
     );
     expect(
       source.match(/isPublishedFormulaRecordIndexableV1\(formulaId, locale\)/g),

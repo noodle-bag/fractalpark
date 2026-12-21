@@ -150,6 +150,7 @@ export async function exportImageBlob(
     throw 'encode-failed' satisfies MediaExportErrorCode;
   });
   try {
+    abortIfNeeded(signal);
     if (decoded.width !== request.width || decoded.height !== request.height) {
       throw 'profile-unavailable' satisfies MediaExportErrorCode;
     }
@@ -166,8 +167,11 @@ export function handoffMediaExportDownload(blob: Blob, filename: string): void {
     anchor.href = url;
     anchor.download = filename;
     document.body.appendChild(anchor);
-    anchor.click();
-    anchor.remove();
+    try {
+      anchor.click();
+    } finally {
+      anchor.remove();
+    }
   } catch {
     throw 'download-failed' satisfies MediaExportErrorCode;
   } finally {

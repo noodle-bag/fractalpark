@@ -45,6 +45,22 @@ function recordPreviewPath(formulaId: string): string {
 }
 
 test.describe('Formula guides', () => {
+  for (const locale of ['en', 'zh', 'es', 'pt', 'ko', 'fr', 'ru']) {
+    test(`two localized exercises and primary sources without JS in ${locale}`, async ({ browser }) => {
+      const page = await browser.newPage({ javaScriptEnabled: false });
+      for (const slug of ['mandelbrot', 'burning-ship'] as const) {
+        const path = guidePath(locale, slug);
+        const response = await page.goto(path);
+        expect(response?.status()).toBe(200);
+        await expect(page.locator('#exploration li')).toHaveCount(2);
+        await expect(page.locator('#references a[href^="https://doi.org/"]').first()).toBeVisible();
+        await expect(page.locator('main header a[href*="/explore?"]')).toHaveAttribute('href', /remix=/);
+        await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://www.fractalpark.com' + path);
+      }
+      await page.close();
+    });
+  }
+
   test('renders the English Mandelbrot guide without JavaScript', async ({
     browser,
   }) => {
@@ -62,6 +78,7 @@ test.describe('Formula guides', () => {
     await expect(
       page.getByRole('heading', { level: 2, name: 'The Mathematics' })
     ).toBeVisible();
+    await expect(page.locator('#exploration li')).toHaveCount(2);
     await expect(page.locator('#overview p')).toHaveCount(3);
     await expect(
       page.getByRole('heading', { level: 2, name: 'History' })
@@ -328,12 +345,15 @@ test.describe('Formula guides', () => {
     page,
   }) => {
     const formulaId = '1cd7a16f-0474-5b8f-a974-e122ea893769';
-    const otherFormulaId = '00e14aa8-b766-54ea-a359-3f5d20d329b7';
+    // Use two non-default IDs so the fallback cannot be mistaken for a selection.
+    const otherFormulaId = 'd8ed1025-8ccf-5424-b161-df178a36a0fa';
     await page.goto(
       `/en/explore?open=standard-formula&formula=${formulaId}&formula=${otherFormulaId}`
     );
 
-    await expect(page).toHaveURL('/en/explore', { timeout: 30_000 });
+    await expect(page).toHaveURL(url => url.pathname === '/en/explore'
+      && url.searchParams.has('cx')
+      && ['open', 'formula', 'intent'].every(key => !url.searchParams.has(key)), { timeout: 25_000 });
     await expect(page.getByTestId('explore-root')).not.toHaveAttribute(
       'data-formula-id',
       formulaId
@@ -358,6 +378,8 @@ test.describe('Formula guides', () => {
       formulaId,
       { timeout: 30_000 }
     );
-    await expect(page).toHaveURL('/en/explore', { timeout: 30_000 });
+    await expect(page).toHaveURL(url => url.pathname === '/en/explore'
+      && url.searchParams.get('fm') === formulaId
+      && ['open', 'formula', 'intent'].every(key => !url.searchParams.has(key)), { timeout: 30_000 });
   });
 });

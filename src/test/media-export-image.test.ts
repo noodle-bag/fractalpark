@@ -107,6 +107,26 @@ describe('image media export', () => {
       .rejects.toBe('profile-unavailable');
   });
 
+  it('closes the bitmap on cancellation during decode', async () => {
+    const controller = new AbortController();
+    const deps = dependencies();
+    const close = vi.fn();
+    deps.decode = async () => {
+      controller.abort();
+      return { width: 1920, height: 1080, close };
+    };
+    await expect(exportImageBlob(request(), controller.signal, deps)).rejects.toMatchObject({ name: 'AbortError' });
+    expect(close).toHaveBeenCalledOnce();
+  });
+
+  it('rejects a missing encoded blob', async () => {
+    const deps = dependencies();
+    const canvas = deps.createCanvas();
+    canvas.toBlob = callback => callback(null);
+    deps.createCanvas = () => canvas;
+    await expect(exportImageBlob(request(), new AbortController().signal, deps)).rejects.toBe('encode-failed');
+  });
+
   it('does not encode after cancellation', async () => {
     const controller = new AbortController();
     const deps = dependencies();

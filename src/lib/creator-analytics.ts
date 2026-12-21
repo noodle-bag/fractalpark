@@ -26,6 +26,17 @@ export interface CreatorChangeAttribution {
   weekKey: string;
 }
 
+// Keep in-app navigation distinct from campaign acquisition parameters.
+export function trackFormulaSelection(
+  origin: 'builtin-picker' | 'published-library' | 'feeling-lucky' | 'profile-reset' | 'artwork-reset',
+  formula: string | null,
+) {
+  if (formula === null) {
+    return trackEvent('undo_formula_change', { selection_origin: origin });
+  }
+  return trackEvent('change_formula', { formula, selection_origin: origin });
+}
+
 export interface CreatorRemixSource {
   type: 'formula' | 'preset' | 'publication';
   id: string;
@@ -144,7 +155,7 @@ export class CreatorAnalyticsSession {
     });
   }
 
-  renderComplete(attribution: CreatorChangeAttribution | null): void {
+  renderComplete(attribution: CreatorChangeAttribution | null): boolean {
     const renderWeekKey = this.weekKey();
     if (!this.hasSuccessfulRender || this.baselineWeekKey !== renderWeekKey) {
       const firstSuccessfulRender = !this.hasSuccessfulRender;
@@ -162,7 +173,7 @@ export class CreatorAnalyticsSession {
           ...trafficParams(this.trafficClass),
         });
       }
-      return;
+      return false;
     }
 
     if (
@@ -171,7 +182,7 @@ export class CreatorAnalyticsSession {
       attribution.weekKey !== renderWeekKey ||
       attribution.changeId !== this.latestChange.changeId
     ) {
-      return;
+      return false;
     }
 
     this.latestChange = null;
@@ -185,5 +196,6 @@ export class CreatorAnalyticsSession {
       this.loopCompleteWeekKey = renderWeekKey;
       this.tracker('creator_loop_complete', params);
     }
+    return true;
   }
 }

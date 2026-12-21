@@ -37,7 +37,7 @@ import {
 } from '@/content/teaching/content-loader';
 import {
   isFormulaLocaleIndexableV1,
-  loadIndexableTeachingFormulaIdsForLocaleV1,
+  formulaPrebuildIds,
   loadIndexableTeachingLocalesV1,
 } from '@/content/teaching/formula-seo-policy';
 import {
@@ -57,6 +57,7 @@ import {
   buildFormulaTeachingJsonLdV1,
   renderJsonLd,
 } from '@/lib/json-ld';
+import { getGuideExercise } from '@/content/guide-exercises';
 import { SITE, buildLocaleAlternates } from '@/lib/site';
 import { splitProseParagraphs } from '@/lib/content-text';
 import { appendRemixSource } from '@/lib/remix-source';
@@ -85,7 +86,7 @@ export function generateStaticParams({
 }: {
   params: { locale: string };
 }) {
-  return loadIndexableTeachingFormulaIdsForLocaleV1(params.locale).map(
+  return formulaPrebuildIds(params.locale).map(
     (formulaId) => ({ formulaId }),
   );
 }
@@ -312,6 +313,7 @@ export default async function FormulaPage({ params }: FormulaPageProps) {
     locale,
     namespace: 'explore.formula.family',
   });
+  const exercise = getGuideExercise(locale as SupportedLocale, entry.slug);
   const canonicalDocument = buildFormulaDefaultDocument(entry.formulaId);
   const exploreHref = appendRemixSource(
     documentToExploreHref(canonicalDocument, locale),
@@ -440,6 +442,7 @@ export default async function FormulaPage({ params }: FormulaPageProps) {
               <p className="mt-6 max-w-3xl text-pretty text-lg leading-8 text-muted-foreground sm:text-xl">
                 {t('summary')}
               </p>
+              {exercise && <p className="mt-3 leading-7">{exercise.definition}</p>}
               <Button asChild className="mt-8" size="lg">
                 <TrackedContentLink
                   eventName="start_remix"
@@ -475,6 +478,13 @@ export default async function FormulaPage({ params }: FormulaPageProps) {
       </header>
 
       <div className="mx-auto max-w-6xl space-y-24 px-5 pt-20 sm:px-8">
+        {exercise && (
+          <GuideSection icon={<BookOpen aria-hidden />} id="exploration" title={exercise.heading}>
+            <ol className="max-w-4xl list-decimal space-y-3 pl-5 text-lg leading-8">
+              {exercise.steps.map(step => <li key={step}>{step}</li>)}
+            </ol>
+          </GuideSection>
+        )}
         <GuideSection
           icon={<BookOpen aria-hidden />}
           id="overview"
