@@ -89,8 +89,10 @@ test('guide Remix allows cancellation during decode, then a single successful re
   await retry;
   await expect(quick).toContainText('Download sent');
   expect(downloads).toHaveLength(1);
-  const events: [string, { entry?: string }][] = await page.evaluate(() => JSON.parse(sessionStorage.getItem('events') ?? '[]'));
+  const events: [string, { entry?: string; locale?: string; format?: string }][] = await page.evaluate(() => JSON.parse(sessionStorage.getItem('events') ?? '[]'));
   expect(events.filter(([, data]) => data?.entry === 'quick_png').map(([name]) => name))
     .toEqual(['export_entry_view', 'export_start', 'export_cancel', 'export_start', 'export_fractal']);
+  expect(events.filter(([, data]) => data?.entry === 'quick_png').every(([, data]) => data.locale === 'en')).toBe(true);
+  expect(events.find(([name]) => name === 'export_fractal')?.[1].format).toBe('png');
   expect(events.some(([name]) => name === 'export_workspace_open')).toBe(false);
 });

@@ -2,6 +2,10 @@ import { expect, test, type Page } from '@playwright/test';
 
 const STORAGE_KEY = 'fractalpark-e2e-creator-analytics';
 
+test.beforeEach(async ({ context }) => {
+  await context.route(url => !['localhost', '127.0.0.1'].includes(url.hostname), route => route.abort());
+});
+
 type AnalyticsEvent = [
   'event',
   string,

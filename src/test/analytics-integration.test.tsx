@@ -1,3 +1,4 @@
+import { StrictMode } from 'react';
 import { render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { GoogleAnalytics } from '@/components/analytics/GoogleAnalytics';
@@ -17,6 +18,7 @@ vi.mock('next/script', () => ({
 afterEach(() => {
   vi.unstubAllGlobals();
   window.gtag = undefined;
+  delete window.dataLayer;
   window.localStorage.removeItem('fractalpark.analytics.consent.v1');
 });
 
@@ -24,16 +26,17 @@ describe('analytics integration', () => {
   it('does not use campaign source for selection, random choice or undo', () => {
     const send = vi.fn();
     window.gtag = send;
+    trackFormulaSelection('builtin-picker', 'burningShip');
     trackFormulaSelection('published-library', 'mandelbrot');
     trackFormulaSelection('feeling-lucky', 'lambda');
     trackFormulaSelection('published-library', null);
     trackEvent('start_remix', { source_type: 'formula', source_id: 'mandelbrot' });
     expect(send.mock.calls.map(([, name, params]) => [name, params.selection_origin])).toEqual([
-      ['change_formula', 'published-library'], ['change_formula', 'feeling-lucky'],
+      ['change_formula', 'builtin-picker'], ['change_formula', 'published-library'], ['change_formula', 'feeling-lucky'],
       ['undo_formula_change', 'published-library'], ['start_remix', undefined],
     ]);
     for (const [, , params] of send.mock.calls) expect(params).not.toHaveProperty('source');
-    expect(send.mock.calls[3][2]).toMatchObject({ source_type: 'formula', source_id: 'mandelbrot' });
+    expect(send.mock.calls[4][2]).toMatchObject({ source_type: 'formula', source_id: 'mandelbrot' });
   });
 
   it.each([
@@ -61,12 +64,32 @@ describe('analytics integration', () => {
   });
 
   it('loads configured analytics without requiring a stored choice', () => {
-    render(<GoogleAnalytics measurementId="G-TEST123" />);
-    const scripts = screen.getAllByTestId('analytics-script');
-    expect(scripts[0]).toHaveAttribute('data-src', 'https://www.googletagmanager.com/gtag/js?id=G-TEST123');
-    expect(scripts[1]).toHaveTextContent('send_page_view: false');
-    expect(scripts[1]).toHaveTextContent('fractalpark:analytics-ready');
-    expect(scripts[1]).toHaveTextContent('allow_google_signals: false');
+    render(<StrictMode><GoogleAnalytics measurementId="G-TEST123" /></StrictMode>);
+    expect(screen.getByTestId('analytics-script')).toHaveAttribute('data-src', 'https://www.googletagmanager.com/gtag/js?id=G-TEST123');
+    expect(window.dataLayer?.map(command => Array.from(command as IArguments))).toEqual([
+      ['js', expect.any(Date)],
+      ['set', { traffic_class: 'development', traffic_type: 'internal' }],
+      ['config', 'G-TEST123', {
+        send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false,
+      }],
+    ]);
+  });
+
+  it('adds only the supported route locale to an export without sending URL state', () => {
+    const send = vi.fn();
+    window.gtag = send;
+    const previous = window.location.href;
+    try {
+      window.history.replaceState({}, '', '/es/explore?draft=private');
+      trackEvent('export_start', { entry: 'quick_png', format: 'png' });
+      window.history.replaceState({}, '', '/private/explore');
+      trackEvent('export_cancel');
+      expect(send.mock.calls[0][2]).toMatchObject({ locale: 'es', entry: 'quick_png' });
+      expect(send.mock.calls[1][2]).not.toHaveProperty('locale');
+      expect(JSON.stringify(send.mock.calls)).not.toContain('private');
+    } finally {
+      window.history.replaceState({}, '', previous);
+    }
   });
 
   it('does not let the removed preference gate current events', () => {

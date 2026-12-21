@@ -28,7 +28,7 @@ export interface CreatorChangeAttribution {
 
 // Keep in-app navigation distinct from campaign acquisition parameters.
 export function trackFormulaSelection(
-  origin: 'published-library' | 'feeling-lucky' | 'profile-reset' | 'artwork-reset',
+  origin: 'builtin-picker' | 'published-library' | 'feeling-lucky' | 'profile-reset' | 'artwork-reset',
   formula: string | null,
 ) {
   if (formula === null) {

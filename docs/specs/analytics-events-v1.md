@@ -85,7 +85,7 @@ automatic page views remain disabled.
 ### `view_formula`
 
 Sent once after hydration of a canonical formula guide page. Both page and
-guide views can wait for the inline GA queue to initialize. They discard
+guide views can wait for the GA command queue to initialize. They discard
 pending views on navigation or unmount. Regular records without a guide
 do not emit this event.
 
@@ -103,7 +103,7 @@ Sent once after hydration of the canonical FRM Guide page.
 
 | Property | Type | Required |
 |---|---|---|
-| `locale` | `en` or `zh` | yes |
+| `locale` | supported route locale | yes |
 
 ### `view_artwork`
 
@@ -113,7 +113,7 @@ Sent once after hydration of a canonical published artwork page.
 |---|---|---|
 | `preset_id` | published preset ID | exactly one source ID |
 | `publication_id` | public community publication ID | exactly one source ID |
-| `locale` | `en` or `zh` | yes |
+| `locale` | supported route locale | yes |
 
 Redirect routes do not emit the event. The canonical destination emits it
 once.
@@ -141,18 +141,20 @@ Sent when a contextual entry opens the standalone Formula Editor.
 |---|---|---|
 | `source_page` | `atlas`, `frm_guide`, `formula`, or `explore` | yes |
 | `example_id` | shared example registry ID | no |
-| `locale` | `en` or `zh` | yes |
+| `locale` | supported route locale | yes |
 
 `example_id` is present only when the destination uses an allowlisted
 `?example=` value.
 
 ### `copy_page_link`
 
-Sent after the artwork page URL has been successfully copied.
+Sent after the artwork page URL has been successfully copied. A community
+page sends its public `publication_id` instead of a preset ID.
 
 | Property | Type | Required |
 |---|---|---|
-| `preset_id` | published preset ID | yes |
+| `preset_id` | published preset ID | exactly one source ID |
+| `publication_id` | public community publication ID | exactly one source ID |
 
 A failed clipboard action does not emit the success event.
 
@@ -275,8 +277,8 @@ filters that dimension to `external`; the GA4 internal-data filter remains a
 second guard. Do not activate a permanent exclusion filter before testing it
 in GA4's testing state.
 
-The production GA bootstrap sets both traffic properties globally, and the
-shared event helper also attaches them explicitly to every custom event. This
+The GA bootstrap sets both traffic properties before configuration. The
+shared event helper attaches both and the supported route locale to each application event. This
 keeps save, export, project download, copy-link, publish, Remix, and WAC events
 on the same exclusion contract.
 
@@ -326,7 +328,7 @@ unchanged unless a lifecycle note explicitly removes the associated UI.
 | Event | Current trigger | Properties | Lifecycle |
 |---|---|---|---|
 | `first_render_complete` | First worker frame successfully drawn to the visible Explore canvas | `page: 'explore'`, traffic properties | active; lifecycle corrected in v0.4.20 |
-| `change_formula` | Select a built-in formula in Explore | `formula`, optional `selection_origin` | active |
+| `change_formula` | Select a built-in formula in Explore | `formula`, `selection_origin` | active |
 | `undo_formula_change` | Undo a published formula selection | `selection_origin` | active |
 | `julia_mode_toggle` | Toggle formula mode | `mode`: `julia` or `mandelbrot` | active |
 | `add_keyframe` | Increase view-keyframe count | `count` | active |
@@ -346,7 +348,7 @@ unchanged unless a lifecycle note explicitly removes the associated UI.
 | `star_fractal` | Current Gallery star toggle | `source: 'gallery'` | deprecated; stop sending when Gallery star UI is removed |
 | `fullscreen_toggle` | Current Gallery fullscreen open | `page: 'gallery'`, `action: 'open'` | deprecated for Gallery; stop sending when Gallery fullscreen is removed |
 
-Internal formula selection uses `selection_origin` (published-library,
+Internal formula selection uses `selection_origin` (builtin-picker, published-library,
 feeling-lucky, profile-reset, artwork-reset). It must not set campaign
 `source` or change Remix provenance.
 

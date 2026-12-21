@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
+import { SUPPORTED_LOCALES } from '@/i18n/supported-locales';
 import { getAnalyticsTrafficParams } from '@/lib/analytics-traffic';
 
 declare global {
@@ -33,7 +34,7 @@ export function PageViewTracker() {
   return null;
 }
 
-/** Keep only the mounted view. The inline GA bootstrap installs the queue. */
+/** Keep only the mounted view. The GA bootstrap installs the queue. */
 export function onAnalyticsReady(send: () => void) {
   const name = 'fractalpark:analytics-ready';
   const cancel = () => window.removeEventListener(name, ready);
@@ -58,7 +59,10 @@ export function trackEvent(
   ) return false;
 
   try {
+    const pathLocale = window.location.pathname?.split('/')[1];
+    const locale = SUPPORTED_LOCALES.find(code => code === pathLocale);
     window.gtag('event', eventName, {
+      ...(locale ? { locale } : {}),
       ...params,
       ...getAnalyticsTrafficParams(),
     });

@@ -974,7 +974,7 @@ function ExploreClient({ posterImage }: { posterImage?: string }) {
     clearHandoffFailure();
     markCreatorChange('formula');
     selectBuiltInFormula(newFormula);
-    trackEvent('change_formula', { formula: newFormula });
+    trackFormulaSelection('builtin-picker', newFormula);
   }, [
     cancelPublishedFormulaActions,
     clearHandoffFailure,
