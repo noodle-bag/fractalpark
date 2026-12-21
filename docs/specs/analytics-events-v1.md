@@ -36,6 +36,36 @@ and deduplication. Analytics never owns product state or provenance.
 - Analytics uses GA's pseudonymous browser/device identity only. FractalPark
   never sets GA `user_id` and never joins analytics to a cloud account.
 
+## GA4 property configuration
+
+Use Node 22 with `GA4_PROPERTY_ID` and a short-lived `GA4_ACCESS_TOKEN`.
+Keep both outside the repository. The Admin and Data APIs must be enabled.
+The read-only audit lists missing event-scoped dimensions, missing outcome
+markers and engagement markers to retire. Review the output before applying.
+
+```bash
+node --import tsx scripts/configure-ga4.ts
+node --import tsx scripts/configure-ga4.ts --apply
+```
+
+Applying requires the Analytics edit scope and property Editor rights. The
+command checks the production web stream and reporting time zone, keeps
+unrelated definitions, and stops on an advertising link or unexpected value
+settings before unmarking engagement events. It confirms additions first.
+Unmarking changes future key event reporting. Raw events remain available.
+On interruption, audit again and use the remaining diff. For rollback, use
+the saved pre-change list to restore the previous once-per-event markers.
+Review new dimensions before archiving, since past data cannot be backfilled.
+
+The event dimension list in `scripts/configure-ga4.ts` covers traffic,
+export, creation, content and recovery. Keep route locale separate from
+browser language. Monitor public source IDs for high cardinality. Do not
+register local IDs, free text, change sequence numbers or arbitrary sizes.
+Count creator completions, editable projects, Remix completions, cloud
+saves, publications, exports and custom formula saves as key events.
+Use event counts for visits, scrolls, first frames and control changes.
+A key event count can include multiple actions by the same creator.
+
 ## Page Views
 
 `page_view` is sent by `PageViewTracker` only when the pathname changes.
