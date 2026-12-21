@@ -298,7 +298,9 @@ time zone, then queries `totalUsers` by `isoYearIsoWeek` for
 The CLI checks property metadata for the event-scoped `traffic_class`
 dimension before querying. Missing registration or an unfinished week fails
 the command. Empty results use `status: no_rows` and must not be interpreted
-as zero creators. Registration does not backfill earlier events. Use the first
+as zero creators. Before filtering, the query counts creator events by class. An unknown or
+unset value yields `incomplete_traffic_class` and suppresses the external
+total. Registration does not backfill earlier events. Use the first
 complete week after validated classification for the external baseline.
 
 Before accepting the first weekly result, verify in GA4 DebugView or Realtime
@@ -376,6 +378,30 @@ explicit `formula_id`.
   reparse URLs or manifests to discover identity.
 
 ## Funnel Definitions
+
+Run the three closed funnels with read-only Analytics credentials. The
+default period is the previous complete Shanghai week. Optional dates
+must be completed days and supplied as a pair.
+
+```bash
+node --import tsx scripts/query-ga4-funnels.ts
+node --import tsx scripts/query-ga4-funnels.ts --traffic=all --device=mobile
+```
+
+Use `--start=YYYY-MM-DD --end=YYYY-MM-DD` and optional
+`--device=desktop|mobile|tablet`. The default traffic is external.
+`missing_dimensions` lists unavailable definitions. Use `--traffic=all`
+explicitly for historical comparisons that include staff and automation.
+Only compare periods with verified full coverage of each required field.
+`no_rows` and `incomplete_rows` do not imply zero conversion.
+
+Creation uses the output union below. Remix starts with a public or community
+Remix activation and ends with an editable result. Quick PNG requires
+`entry=quick_png` for visibility, accepted start and browser handoff.
+Each next step must occur within 30 minutes of the previous step. Rates
+use distinct active users who reached the final step divided by those at
+the first step. A user can retry or start another Remix in that window.
+Use event counts to analyze attempts and errors independently.
 
 Use `scripts/creator-output-funnel.ts` for a closed creator loop followed
 within 1,800 seconds by any output or by a media handoff. Count active users

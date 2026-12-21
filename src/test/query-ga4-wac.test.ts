@@ -27,9 +27,26 @@ describe('GA4 WAC report query', () => {
       vi.stubGlobal('fetch', vi.fn()
         .mockResolvedValueOnce(Response.json({ timeZone: 'Asia/Shanghai' }))
         .mockResolvedValueOnce(Response.json({ dimensions: [{ apiName: 'customEvent:traffic_class' }] }))
+        .mockResolvedValueOnce(Response.json({ rows: [
+          { dimensionValues: [{ value: 'external' }], metricValues: [{ value: '2' }] },
+        ] }))
         .mockResolvedValueOnce(Response.json({ rows })));
       expect(await queryWac(options)).toMatchObject({ status: rows.length ? 'reported' : 'no_rows', rows });
     }
+  });
+
+  it('flags partial registration weeks before external segmentation', async () => {
+    const fetch = vi.fn()
+      .mockResolvedValueOnce(Response.json({ timeZone: 'Asia/Shanghai' }))
+      .mockResolvedValueOnce(Response.json({ dimensions: [{ apiName: 'customEvent:traffic_class' }] }))
+      .mockResolvedValueOnce(Response.json({ rows: [
+        { dimensionValues: [{ value: '(not set)' }], metricValues: [{ value: '9' }] },
+        { dimensionValues: [{ value: 'external' }], metricValues: [{ value: '17' }] },
+      ] }));
+    vi.stubGlobal('fetch', fetch);
+    expect(await queryWac(options)).toMatchObject({ status: 'incomplete_traffic_class', rows: [] });
+    expect(fetch).toHaveBeenCalledTimes(3);
+    expect(JSON.parse(fetch.mock.calls[2][1].body).dimensionFilter.andGroup.expressions).toHaveLength(2);
   });
 
   it('rejects a calendar week that has not finished', async () => {
