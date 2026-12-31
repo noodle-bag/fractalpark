@@ -1,4 +1,5 @@
 import { trackEvent } from '@/components/analytics/PageViewTracker';
+import type { ImageRenderError } from '@/lib/media-export-image';
 import type {
   MediaExportAnimationFormat, MediaExportErrorCode, MediaExportImageFormat,
 } from '@/lib/media-export';
@@ -16,9 +17,10 @@ export function trackWorkspaceOpen() {
 
 /** Only accepted jobs start a funnel. A late result cannot change the outcome. */
 export function startExportAttempt(entry: Entry, format: Format) {
+  const started = performance.now();
   trackEvent('export_start', { entry, format });
   let finished = false;
-  return (outcome: 'success' | MediaExportErrorCode, details?: {
+  return (outcome: 'success' | MediaExportErrorCode | ImageRenderError, details?: {
     width: number;
     height: number;
     render_quality: string;
@@ -29,12 +31,17 @@ export function startExportAttempt(entry: Entry, format: Format) {
   }) => {
     if (finished) return;
     finished = true;
+    const timing: Record<string, number> = format === 'png'
+      ? { export_duration_ms: Math.round(performance.now() - started) } : {};
     if (outcome === 'success') {
-      trackEvent('export_fractal', { ...details, entry, format });
+      trackEvent('export_fractal', { ...details, entry, format, ...timing });
     } else if (outcome === 'canceled') {
       trackEvent('export_cancel', { entry, format });
     } else {
-      trackEvent('export_failed', { entry, format, error_code: outcome });
+      const failure: Record<string, string> = typeof outcome === 'string'
+        ? { error_code: outcome }
+        : { error_code: 'render-failed', status: outcome.reason };
+      trackEvent('export_failed', { entry, format, ...failure, ...timing });
     }
   };
 }

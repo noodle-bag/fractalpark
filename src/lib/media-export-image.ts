@@ -18,7 +18,7 @@ interface CanvasLike {
 
 export interface ImageExportDependencies {
   createCanvas: () => CanvasLike;
-  render: (canvas: CanvasLike, snapshot: RenderSnapshot, signal: AbortSignal) => Promise<void>;
+  render?: (canvas: CanvasLike, snapshot: RenderSnapshot, signal: AbortSignal) => Promise<void>;
   decode: (blob: Blob) => Promise<{ width: number; height: number; close: () => void }>;
 }
 
@@ -73,29 +73,23 @@ function abortIfNeeded(signal: AbortSignal): void {
   if (signal.aborted) throw new DOMException('Aborted', 'AbortError');
 }
 
-async function defaultRender(
-  canvas: CanvasLike,
-  snapshot: RenderSnapshot,
-  signal: AbortSignal,
-): Promise<void> {
-  abortIfNeeded(signal);
-  const gl = canvas.getContext('webgl', { preserveDrawingBuffer: true });
-  if (!gl) throw 'render-failed' satisfies MediaExportErrorCode;
-  const renderer = new FractalRenderer(gl);
-  try {
-    await renderer.render(snapshot);
-    abortIfNeeded(signal);
-  } catch (error) {
-    if (error instanceof DOMException && error.name === 'AbortError') throw error;
-    throw 'render-failed' satisfies MediaExportErrorCode;
-  } finally {
-    renderer.dispose();
+export class ImageRenderError extends Error {
+  constructor(readonly reason: 'context-unavailable' | 'context-lost' | 'buffer-size' |
+    'compile-timeout' | 'shader-link' | 'draw-failed') {
+    super('render-failed');
   }
+}
+
+function checkFrame(gl: WebGLRenderingContext, canvas: CanvasLike) {
+  if (gl.isContextLost()) throw new ImageRenderError('context-lost');
+  if (gl.drawingBufferWidth !== canvas.width || gl.drawingBufferHeight !== canvas.height) {
+    throw new ImageRenderError('buffer-size');
+  }
+  if (gl.getError() !== gl.NO_ERROR) throw new ImageRenderError('draw-failed');
 }
 
 const DEFAULT_DEPENDENCIES: ImageExportDependencies = {
   createCanvas: () => document.createElement('canvas'),
-  render: defaultRender,
   decode: async blob => createImageBitmap(blob),
 };
 
@@ -119,32 +113,42 @@ export async function exportImageBlob(
     useSSAA: request.renderQuality !== 'off',
     ssaaLevel: { off: 0, standard: 4, high: 9, ultra: 16 }[request.renderQuality],
   });
-  await dependencies.render(renderCanvas, snapshot, signal);
-  abortIfNeeded(signal);
-
-  let outputCanvas = renderCanvas;
-  if (request.format === 'jpeg') {
-    outputCanvas = dependencies.createCanvas();
-    outputCanvas.width = request.width;
-    outputCanvas.height = request.height;
-    const context = outputCanvas.getContext('2d', { alpha: false });
-    if (!context) throw 'encode-failed' satisfies MediaExportErrorCode;
-    context.fillStyle = request.background;
-    context.fillRect(0, 0, request.width, request.height);
-    context.drawImage(renderCanvas as unknown as CanvasImageSource, 0, 0);
-  }
-
   const mime = request.format === 'png' ? 'image/png' : 'image/jpeg';
-  const quality = request.format === 'jpeg' && request.jpegQuality
-    ? MEDIA_EXPORT_JPEG_QUALITY[request.jpegQuality]
-    : undefined;
+  let gl: WebGLRenderingContext | null = null;
   let blob: Blob;
   try {
-    blob = await encodeCanvasBlob(outputCanvas, mime, quality);
-  } catch {
-    throw 'encode-failed' satisfies MediaExportErrorCode;
+    if (dependencies.render) {
+      await dependencies.render(renderCanvas, snapshot, signal);
+    } else {
+      // The shader already supersamples this fullscreen quad.
+      gl = renderCanvas.getContext('webgl', { preserveDrawingBuffer: true, antialias: false, depth: false });
+      if (!gl) throw new ImageRenderError('context-unavailable');
+      const renderer = new FractalRenderer(gl);
+      try {
+        if (!await renderer.render(snapshot)) throw new ImageRenderError('draw-failed');
+      } finally {
+        renderer.dispose();
+      }
+    }
+    abortIfNeeded(signal);
+    if (gl) checkFrame(gl, renderCanvas);
+    blob = await encodeImage(renderCanvas, request, mime, dependencies);
+    abortIfNeeded(signal);
+    // Context loss during readback can produce a correctly sized transparent PNG.
+    if (gl) checkFrame(gl, renderCanvas);
+  } catch (error) {
+    abortIfNeeded(signal);
+    if (gl?.isContextLost()) throw new ImageRenderError('context-lost');
+    if (error instanceof Error && error.message === 'Shader compile timeout') {
+      throw new ImageRenderError('compile-timeout');
+    }
+    if (error instanceof Error && error.message.startsWith('Program linking failed:')) {
+      throw new ImageRenderError('shader-link');
+    }
+    throw error;
+  } finally {
+    if (gl && !gl.isContextLost()) gl.getExtension('WEBGL_lose_context')?.loseContext();
   }
-  abortIfNeeded(signal);
   if (blob.type !== mime) throw 'mime-mismatch' satisfies MediaExportErrorCode;
   const decoded = await dependencies.decode(blob).catch(() => {
     throw 'encode-failed' satisfies MediaExportErrorCode;
@@ -158,6 +162,31 @@ export async function exportImageBlob(
     decoded.close();
   }
   return blob;
+}
+
+async function encodeImage(
+  renderCanvas: CanvasLike, request: ImageExportRequest, mime: string, dependencies: ImageExportDependencies,
+): Promise<Blob> {
+  let outputCanvas = renderCanvas;
+  if (request.format === 'jpeg') {
+    outputCanvas = dependencies.createCanvas();
+    outputCanvas.width = request.width;
+    outputCanvas.height = request.height;
+    const context = outputCanvas.getContext('2d', { alpha: false });
+    if (!context) throw 'encode-failed' satisfies MediaExportErrorCode;
+    context.fillStyle = request.background;
+    context.fillRect(0, 0, request.width, request.height);
+    context.drawImage(renderCanvas as unknown as CanvasImageSource, 0, 0);
+  }
+
+  const quality = request.format === 'jpeg' && request.jpegQuality
+    ? MEDIA_EXPORT_JPEG_QUALITY[request.jpegQuality]
+    : undefined;
+  try {
+    return await encodeCanvasBlob(outputCanvas, mime, quality);
+  } catch {
+    throw 'encode-failed' satisfies MediaExportErrorCode;
+  }
 }
 
 export function handoffMediaExportDownload(blob: Blob, filename: string): void {
