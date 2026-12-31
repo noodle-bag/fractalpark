@@ -46,6 +46,41 @@ for (const [width, height] of [[390, 844], [1366, 768]]) {
   });
 }
 
+test('losing WebGL after drawing prevents a blank download and allows one retry', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.route('**/*', route => {
+    const url = new URL(route.request().url());
+    if (!['localhost', '127.0.0.1'].includes(url.hostname) || url.pathname.startsWith('/api/')) {
+      return route.abort();
+    }
+    return route.continue();
+  });
+  await page.goto('/en/explore');
+  const quick = page.getByTestId('quick-png');
+  const button = quick.getByRole('button', { name: 'Download PNG' });
+  await expect(button).toBeEnabled({ timeout: 45_000 });
+  const downloads: string[] = [];
+  page.on('download', file => downloads.push(file.suggestedFilename()));
+  await page.evaluate(() => {
+    const proto = WebGLRenderingContext.prototype;
+    const draw = proto.drawArrays;
+    proto.drawArrays = function (...args) {
+      draw.apply(this, args);
+      if (!(this.canvas instanceof HTMLCanvasElement) || this.canvas.isConnected) return;
+      proto.drawArrays = draw;
+      this.getExtension('WEBGL_lose_context')!.loseContext();
+    };
+  });
+  await button.click();
+  await expect(quick).toContainText('Rendering failed', { timeout: 45_000 });
+  expect(downloads).toHaveLength(0);
+  const retry = page.waitForEvent('download', { timeout: 60_000 });
+  await button.click();
+  await retry;
+  await expect(quick).toContainText('Download sent');
+  expect(downloads).toHaveLength(1);
+});
+
 test('guide Remix allows cancellation during decode, then a single successful retry', async ({ page }) => {
   test.setTimeout(150_000);
   await page.route(url => !['localhost', '127.0.0.1'].includes(url.hostname), route => route.abort());

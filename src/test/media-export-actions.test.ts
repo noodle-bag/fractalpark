@@ -2,13 +2,14 @@ import { act, renderHook } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { DEFAULT_FRACTAL_DOCUMENT } from '@/engine/document';
 import { useArtworkActions } from '@/hooks/useArtworkActions';
-import { exportImageBlob, handoffMediaExportDownload } from '@/lib/media-export-image';
+import { exportImageBlob, handoffMediaExportDownload, ImageRenderError } from '@/lib/media-export-image';
 import { quickPngSettings } from '@/lib/media-export';
 
 vi.mock('@/components/cloud/CloudSessionProvider', () => ({
   useCloudSession: () => ({ state: { status: 'disabled' } }),
 }));
-vi.mock('@/lib/media-export-image', () => ({
+vi.mock('@/lib/media-export-image', async importOriginal => ({
+  ...await importOriginal<typeof import('@/lib/media-export-image')>(),
   exportImageBlob: vi.fn(), handoffMediaExportDownload: vi.fn(),
 }));
 
@@ -64,6 +65,18 @@ it('drops a pending download on unmount', async () => {
   });
   expect(handoffMediaExportDownload).not.toHaveBeenCalled();
   expect(events()).toEqual(['export_start', 'export_cancel']);
+});
+
+it('reports a bounded reason for lost PNG frames without delivering them', async () => {
+  const { result, start, onOutput } = setup();
+  vi.mocked(exportImageBlob).mockRejectedValueOnce(new ImageRenderError('context-lost'));
+  await act(async () => { expect(await start()).toBe(false); });
+  expect(result.current.status).toMatchObject({ phase: 'error', mediaError: 'render-failed' });
+  expect(handoffMediaExportDownload).not.toHaveBeenCalled();
+  expect(onOutput).not.toHaveBeenCalled();
+  expect(window.gtag).toHaveBeenLastCalledWith('event', 'export_failed', expect.objectContaining({
+    error_code: 'render-failed', status: 'context-lost', export_duration_ms: expect.any(Number),
+  }));
 });
 
 it('allows a retry after renderer and download failures', async () => {

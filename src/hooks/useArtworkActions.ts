@@ -39,6 +39,7 @@ import {
 import {
   exportImageBlob,
   handoffMediaExportDownload,
+  ImageRenderError,
 } from '@/lib/media-export-image';
 import {
   FRACTAL_PROJECT_FILE_MAX_BYTES,
@@ -442,7 +443,7 @@ export function useArtworkActions({
     } catch (error) {
       if (imageJob.current !== job) return false;
       const mediaError = isMediaExportErrorCode(error) ? error : 'render-failed';
-      job.finish(mediaError);
+      job.finish(error instanceof ImageRenderError ? error : mediaError);
       pendingRef.current = false;
       setStatus({ phase: 'error', operation: 'export', code: 'export-failed', quick, mediaError });
       return false;

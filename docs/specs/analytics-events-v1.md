@@ -337,8 +337,8 @@ unchanged unless a lifecycle note explicitly removes the associated UI.
 | `export_workspace_open` | Open advanced media settings | `entry` | active |
 | `export_start` | Accept a media job | `entry`, `format` | active |
 | `export_cancel` | Cancel before handoff | `entry`, `format` | active |
-| `export_failed` | Fail before handoff | `entry`, `format`, stable `error_code` | active |
-| `export_fractal` | Browser download handoff | `entry`, `format`, `width`, `height`, optional `fps`, `render_quality`, `document_version`, `formula_kind`, optional built-in `formula` | active |
+| `export_failed` | Fail before handoff | `entry`, `format`, stable `error_code`, optional image render `status`, PNG `export_duration_ms` | active |
+| `export_fractal` | Browser download handoff | `entry`, `format`, `width`, `height`, optional `fps`, `render_quality`, `document_version`, `formula_kind`, optional built-in `formula`, PNG `export_duration_ms` | active |
 | `project_download` | Successful project download | `file_size_bucket`, `document_version`, `formula_kind`, optional built-in `formula` | active |
 | `project_import` | Successful project import | `custom_formula_count`, `file_size_bucket`, `document_version`, `formula_kind`, optional built-in `formula` | active |
 | `project_import_failed` | Rejected or failed project import | `error_code`, `file_size_bucket`, `document_version`, `formula_kind`, optional built-in `formula` | active |
@@ -412,6 +412,10 @@ Label the time window and traffic filter. Do not compare all traffic directly
 to external-only data. Media jobs use `quick_png` or `workspace` as entry,
 one terminal event per start, and no second success on a repeated download.
 Handoff does not prove a file was saved.
+PNG duration runs from job acceptance to handoff or failure. Image rendering
+failures retain `render-failed` and may include a bounded `status` of
+`context-unavailable`, `context-lost`, `buffer-size`, `compile-timeout`,
+`shader-link` or `draw-failed`. Never send raw shader logs or exception text.
 
 The primary release funnel is:
 
